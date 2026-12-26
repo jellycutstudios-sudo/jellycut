@@ -89,7 +89,9 @@ export default function SkylightCaseStudyDetails({ project, onZoomIndex, setIsMo
     <div className="space-y-16 border-t border-line pt-10 font-sans text-ink">
 
       {/* ── Production Brief & Audit Summary Card ── */}
-      <CaseStudySummaryCard 
+      <CaseStudySummaryCard
+        kind={project?.kind || 'client'}
+        disclaimer={project?.disclaimer || ''} 
         badge="Website Development • Verified Case Study"
         problem="UAE-based agency operated on manual walk-in inquiries with an outdated web presence, causing friction and high drop-offs for expatriates and tourists seeking curated holiday packages and visa services."
         role="Complete brand elevation and responsive web engineering: Rebranded from Highsky to Skylight, engineered luxury travel UI, implemented dynamic itinerary filters, real-time UAE timezone sync, and direct WhatsApp booking flows."

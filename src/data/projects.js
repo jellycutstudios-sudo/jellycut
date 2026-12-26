@@ -4,6 +4,7 @@ export const projects = [
   {
     id: 'p28',
     slug: 'showaiter-plus-halwa-branding',
+    kind: 'client',
     title: 'Showaiter Plus — Bahraini Halwa Luxury Branding',
     category: 'Branding',
     icon: Globe,
@@ -97,6 +98,7 @@ export const projects = [
   {
     id: 'p27',
     slug: 'asty-construction-branding',
+    kind: 'client',
     title: 'asty — Construction • Interiors • Steel Fab',
     category: 'Branding',
     icon: Globe,
@@ -180,6 +182,7 @@ export const projects = [
   {
     id: 'p26',
     slug: 'skylight-travel-website',
+    kind: 'client',
     title: 'Skylight Travel — UAE Tourism & Visa Platform',
     category: 'Websites',
     icon: Globe,
@@ -238,6 +241,7 @@ export const projects = [
   {
     id: 'p25',
     slug: 'mandi-manzil-website',
+    kind: 'client',
     title: 'Mandi Manzil — Restaurant Website',
     category: 'Websites',
     icon: Globe,
@@ -264,6 +268,7 @@ export const projects = [
   {
     id: 'p23',
     slug: 'mapto-brand-identity',
+    kind: 'client',
     title: 'Mapto — Brand Identity',
     category: 'Branding',
     icon: Globe,
@@ -292,6 +297,7 @@ export const projects = [
   {
     id: 'p22',
     slug: 'filbey-neural-crunch',
+    kind: 'client',
     title: 'Case Study: Filbey – The Neural Crunch',
     category: 'AI Video Ads',
     icon: Video,
@@ -317,7 +323,7 @@ export const projects = [
     youtubeId: 'p5-DrSYbFGA',
     color: 'from-[#0f0c08]/95 via-[#1a0f05]/80 to-[#0a0a0a]/60',
     isFilbeyNeuralCrunchShowcase: true,
-    storyboard: '/filbey_storyboard.jpg',
+    storyboard: '/filbey_storyboard.webp',
     styleframes: [
       {
         url: '/filbey_f1_crust.jpg',
@@ -339,6 +345,7 @@ export const projects = [
   {
     id: 'p21',
     slug: 'feesync-website',
+    kind: 'client',
     title: 'FeeSync — Automated Fee Collection Web App',
     category: 'Web Apps',
     icon: Globe,
@@ -382,6 +389,7 @@ export const projects = [
   {
     id: 'p20',
     slug: 'rupos-dine',
+    kind: 'client',
     title: 'RuPOS Dine — Restaurant POS',
     category: 'Web Apps',
     icon: Code,
@@ -425,24 +433,40 @@ export const projects = [
   {
     id: 'p19',
     slug: 'treat-in-kerala',
+    kind: 'client',
     title: 'Treat In Kerala',
     category: 'Websites',
     icon: Globe,
-    description: 'A premium multilingual medical tourism platform connecting international patients with JCI & NABH accredited hospitals in Kerala.',
-    longDescription: 'We designed and developed the official digital experience for Treat In Kerala, a premier medical tourism gateway. The platform facilitates end-to-end medical trip coordination—from treatments and Ayurveda therapies to visa documentation, translation assistance, and local travel logistics. Built with high-fidelity React/Next.js architectures, the portal offers multilingual Arabic & English localized search, intuitive medical estimate calculators, and an elegant natural aesthetic referencing Kerala\'s lush landscape.',
+    description: 'Bilingual English and Arabic (RTL) medical tourism website connecting international patients with JCI & NABH accredited hospitals in Kerala.',
+    longDescription: 'Treat In Kerala connects international patients with JCI and NABH accredited hospitals and Ayurveda centres across Kerala at direct hospital rates. We rebuilt the web experience in Next.js 16 and React 19 with full English and Arabic RTL support across 197 statically pre-rendered routes, server-side search, direct lead capture via email and WhatsApp, and a lazy-loaded Groq AI patient concierge. Built for speed and AI search discoverability with responsive AVIF/WebP media, JSON-LD structured data, hreflang alternates, dynamic sitemap, and llms.txt.',
     timeline: '5 Days',
     deliverables: [
-      'High-Performance Multilingual Frontend',
-      'Custom Medical Cost Estimator',
-      'Accredited Hospital Network Directory',
-      'WhatsApp Integration & Concierge Workflows'
+      'Bilingual English & Arabic (RTL) Website — 197 Static Routes',
+      'Direct Hospital Pricing & Treatment Directory',
+      'AI Patient Concierge with Rule-Based Fallback',
+      'Lead Capture, Server-Side Search & WhatsApp Tracking',
+      'SEO & AEO Setup (JSON-LD, hreflang, sitemap, llms.txt)'
     ],
-    results: 'Launched a high-converting, localized medical gateway driving zero-friction international patient inquiries.',
+    techStack: [
+      { label: 'Next.js 16', detail: 'App Router, SSG, Server Actions' },
+      { label: 'React 19 & TypeScript', detail: 'Tailwind CSS v4' },
+      { label: 'next-intl v4', detail: 'English + Arabic RTL (197 routes)' },
+      { label: 'Groq AI', detail: 'Patient concierge with fallback' },
+      { label: 'Forms & Search', detail: 'React Hook Form, Zod, Nodemailer' },
+      { label: 'Media & SEO/AEO', detail: 'AVIF/WebP, JSON-LD, hreflang, llms.txt' },
+      { label: 'Hosting', detail: 'Vercel Edge CDN & serverless' },
+    ],
+    results: 'Fast, bilingual medical tourism platform pre-rendered across 197 English and Arabic RTL routes, built for organic search and AI answer engines.',
     image: '/treat_kerala_home.webp',
     images: [
       '/treat_kerala_home.webp',
       '/treat_kerala_1.webp',
       '/treat_kerala_2.webp'
+    ],
+    imageAlts: [
+      'Treat In Kerala website displayed on a laptop in English and a smartphone in Arabic RTL showing the hero screen',
+      'Treat In Kerala desktop interface highlighting hospitals, treatments, estimates, travel services, and direct hospital pricing',
+      'Treat In Kerala bilingual mobile web experience comparing English and Arabic RTL layouts side by side'
     ],
     projectUrl: 'https://www.treatinkerala.com/en',
     color: 'from-[#1B4332]/95 via-[#2D6A4F]/70 to-[#FAF7F2]/60'
@@ -450,6 +474,8 @@ export const projects = [
   {
     id: 'p18',
     slug: 'crimson-silver-heritage',
+    kind: 'concept',
+    disclaimer: 'Independent concept study by Jellycut Studios. Unaffiliated with the brand; not a commissioned campaign.',
     title: 'Case Study: Crimson & Silver Heritage',
     category: 'AI Video Ads',
     icon: Video,
@@ -463,23 +489,23 @@ export const projects = [
       'Intimate Interaction Direction'
     ],
     results: 'Delivered an atmospheric, high-impact conceptual campaign that commands a premium market position.',
-    image: '/crimson_heritage_cover.png',
+    image: '/crimson_heritage_cover.webp',
     youtubeId: 'dtTiZnu2EbQ',
     color: 'from-[#0d0708]/95 via-[#23090e]/70 to-[#101114]/60',
     isCrimsonSilverShowcase: true,
     styleframes: [
       {
-        url: '/crimson_heritage_stallion.png',
+        url: '/crimson_heritage_stallion.webp',
         title: 'The Power of the Silhouette',
         desc: 'Instead of revealing everything at once, shadow and silhouette build mystery. The black Arabian stallion grounds the piece in noble heritage.'
       },
       {
-        url: '/crimson_heritage_veil.png',
+        url: '/crimson_heritage_veil.webp',
         title: 'Ancient Heritage & Mystery',
         desc: 'Portrait of the model looking through an intricate metallic silver coin veil, drawing the viewer into a deep, atmospheric story.'
       },
       {
-        url: '/crimson_heritage_bangles.png',
+        url: '/crimson_heritage_bangles.webp',
         title: 'Texture, Tactility & Interaction',
         desc: 'Extreme macro CGI techniques highlight the engravings of silver coins, showing the clink of metal bangles sliding down a wrist.'
       }
@@ -488,6 +514,7 @@ export const projects = [
   {
     id: 'p17',
     slug: 'fawah-fragrances',
+    kind: 'client',
     title: 'Case Study: Crafting a Photoreal Luxury CGI Commercial for FAWAH Fragrances',
     category: 'AI Video Ads',
     icon: Video,
@@ -510,6 +537,7 @@ export const projects = [
   {
     id: 'p16',
     slug: 'dior-chessboard-concept',
+    kind: 'concept',
     title: 'Luxury CGI Spec Study – "The Chessboard" (Unofficial Concept)',
     category: 'AI Video Ads',
     icon: Video,
@@ -527,7 +555,7 @@ export const projects = [
     youtubeId: 'ltb9V0oZppk',
     color: 'from-[#141414]/90 via-[#261014]/50 to-[#0A120E]/40',
     isDiorShowcase: true,
-    storyboard: '/dior_storyboard.jpeg',
+    storyboard: '/dior_storyboard.webp',
     breakdown: {
       vision: 'We engineered a 15-second conceptual sprint to explore a darker, more surreal edge for luxury fragrance. The goal was to contrast monumental scale (the giant marble chessboard) with extreme, photoreal macro details (the stiletto, the crimson glass).',
       technicalFocus: [
@@ -568,6 +596,7 @@ export const projects = [
   {
     id: 'p15',
     slug: 'rupos-b2b-storytelling',
+    kind: 'client',
     title: 'RuPOS B2B UGC Ad',
     category: 'AI Video Ads',
     icon: Video,
@@ -588,6 +617,7 @@ export const projects = [
   {
     id: 'p14',
     slug: 'tiktok-ugc-liquid-dynamics',
+    kind: 'client',
     title: 'TikTok UGC Liquid Dynamics',
     category: 'AI Video Ads',
     icon: Video,
@@ -608,6 +638,7 @@ export const projects = [
   {
     id: 'p11',
     slug: 'filbey-premium-website',
+    kind: 'client',
     title: 'Filbey Premium Website',
     category: 'Websites',
     icon: Globe,
@@ -632,6 +663,8 @@ export const projects = [
   {
     id: 'p12',
     slug: 'dr-pepper-concept-ad',
+    kind: 'concept',
+    disclaimer: 'Independent concept study by Jellycut Studios. Unaffiliated with the brand; not a commissioned campaign.',
     title: 'Dr Pepper Concept Ad',
     category: 'AI Video Ads',
     icon: Video,
@@ -652,6 +685,8 @@ export const projects = [
   {
     id: 'p13',
     slug: 'elf-skin-concept-ad',
+    kind: 'concept',
+    disclaimer: 'Independent concept study by Jellycut Studios. Unaffiliated with the brand; not a commissioned campaign.',
     title: 'e.l.f. Skin Concept Ad',
     category: 'AI Video Ads',
     icon: Video,
@@ -672,6 +707,7 @@ export const projects = [
   {
     id: 'p9',
     slug: 'feesync-explainer-campaign',
+    kind: 'client',
     title: 'FeeSync Explainer Campaign',
     category: 'AI Video Ads',
     icon: Video,
@@ -692,6 +728,8 @@ export const projects = [
   {
     id: 'p10',
     slug: 'froot-concept-commercial',
+    kind: 'concept',
+    disclaimer: 'Independent concept study by Jellycut Studios. Unaffiliated with the brand; not a commissioned campaign.',
     title: 'Froot Concept Commercial',
     category: 'AI Video Ads',
     icon: Video,
@@ -712,6 +750,8 @@ export const projects = [
   {
     id: 'p7',
     slug: 'starbucks-summer-ai-ad',
+    kind: 'concept',
+    disclaimer: 'Independent concept study by Jellycut Studios. Unaffiliated with the brand; not a commissioned campaign.',
     title: 'Starbucks Summer AI Ad',
     category: 'AI Video Ads',
     icon: Video,
@@ -727,6 +767,7 @@ export const projects = [
   {
     id: 'p8',
     slug: 'rupos-billing-software',
+    kind: 'client',
     title: 'RuPOS Billing Software',
     category: 'Web Apps',
     icon: Code,

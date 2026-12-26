@@ -16,6 +16,7 @@ import sendOutreachHandler from './api/send-outreach.js';
 import { sendOutreachEmail } from './scripts/send-outreach.mjs';
 import { generatePersonalizedPitch } from './api/outreachEngine.js';
 import { getAllLeads, saveLead, markLeadSent, addSuppression, isSuppressed } from './api/outreachStore.js';
+import { requireAdmin, ADMIN_CORS_HEADERS } from './api/adminAuth.js';
 import { generateFallbackReply, extractLeadInfo, createFallbackStreamResponse, wrapStreamWithFallback } from './api/fallbackAgent.js';
 
 const PORT = 3001;
@@ -50,12 +51,53 @@ function readBody(req) {
 }
 
 /**
- * CORS headers for Vite dev server
+ * CORS headers for Vite dev server (localhost only)
  */
-function setCORS(res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+const ALLOWED_DEV_ORIGINS = new Set([
+  'http://localhost:5173',
+  'http://localhost:5174',
+  'http://127.0.0.1:5173',
+  'http://127.0.0.1:5174',
+]);
+
+function setCORS(req, res) {
+  const origin = req?.headers?.origin;
+  if (origin && ALLOWED_DEV_ORIGINS.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+  }
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', ADMIN_CORS_HEADERS);
+}
+
+/**
+ * Simple in-memory per-IP limit for the public endpoints.
+ * Not a security boundary — it just stops a single client hammering the API.
+ */
+const PUBLIC_RATE_WINDOW_MS = 10 * 60 * 1000;
+const PUBLIC_RATE_MAX = 20;
+const rateBuckets = new Map();
+
+function isRateLimited(req) {
+  const ip =
+    (req.headers['x-forwarded-for'] || '').split(',')[0].trim() ||
+    req.socket.remoteAddress ||
+    'unknown';
+  const now = Date.now();
+  const bucket = rateBuckets.get(ip) || {
+    count: 0,
+    resetAt: now + PUBLIC_RATE_WINDOW_MS,
+  };
+
+  if (now > bucket.resetAt) {
+    bucket.count = 0;
+    bucket.resetAt = now + PUBLIC_RATE_WINDOW_MS;
+  }
+
+  bucket.count += 1;
+  rateBuckets.set(ip, bucket);
+
+  return bucket.count > PUBLIC_RATE_MAX;
 }
 
 const SYSTEM_PROMPT = `You are the official conversational assistant for Jellycut Studios, a premium AI-first creative agency based in Kerala, India.
@@ -87,7 +129,7 @@ GREETING CONTEXT:
 - The user already saw your initial greeting. Do NOT re-introduce yourself. Jump straight into conversation naturally.`;
 
 const server = http.createServer(async (req, res) => {
-  setCORS(res);
+  setCORS(req, res);
 
   // Handle preflight
   if (req.method === 'OPTIONS') {
@@ -100,6 +142,12 @@ const server = http.createServer(async (req, res) => {
 
   // ── POST /api/chat ────────────────────────────────────────────────────
   if (url.pathname === '/api/chat' && req.method === 'POST') {
+    if (isRateLimited(req)) {
+      res.writeHead(429, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Too many requests. Please try again shortly.' }));
+      return;
+    }
+
     let normalizedMessages = [];
     try {
       const body = await readBody(req);
@@ -227,6 +275,12 @@ const server = http.createServer(async (req, res) => {
 
   // ── POST /api/send-lead ───────────────────────────────────────────────
   if (url.pathname === '/api/send-lead' && req.method === 'POST') {
+    if (isRateLimited(req)) {
+      res.writeHead(429, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Too many requests. Please try again shortly.' }));
+      return;
+    }
+
     try {
       const body = await readBody(req);
       const mockReq = {
@@ -254,6 +308,7 @@ const server = http.createServer(async (req, res) => {
 
   // ── POST /api/send-outreach or /api/outreach/send ──────────────────────
   if ((url.pathname === '/api/send-outreach' || url.pathname === '/api/outreach/send') && req.method === 'POST') {
+    if (!requireAdmin(req, res)) return;
     try {
       const body = await readBody(req);
       const mockReq = {
@@ -281,6 +336,7 @@ const server = http.createServer(async (req, res) => {
 
   // ── POST /api/outreach/analyze ─────────────────────────────────────────
   if (url.pathname === '/api/outreach/analyze' && req.method === 'POST') {
+    if (!requireAdmin(req, res)) return;
     try {
       const body = await readBody(req);
       const { email, companyName, websiteUrl, country, leadType, customAngle } = body;
@@ -338,6 +394,7 @@ const server = http.createServer(async (req, res) => {
 
   // ── GET /api/outreach/prospects ───────────────────────────────────────
   if (url.pathname === '/api/outreach/prospects' && req.method === 'GET') {
+    if (!requireAdmin(req, res)) return;
     try {
       const prospectsPath = join(__dirname, 'data', 'prospects-database.json');
       const data = existsSync(prospectsPath) ? JSON.parse(readFileSync(prospectsPath, 'utf-8')) : [];
@@ -352,6 +409,7 @@ const server = http.createServer(async (req, res) => {
 
   // ── POST /api/outreach/batch-generate ──────────────────────────────────
   if (url.pathname === '/api/outreach/batch-generate' && req.method === 'POST') {
+    if (!requireAdmin(req, res)) return;
     try {
       const body = await readBody(req);
       const { prospects = [] } = body;
@@ -417,17 +475,8 @@ const server = http.createServer(async (req, res) => {
 
   // ── POST /api/outreach/batch-send ──────────────────────────────────────
   if (url.pathname === '/api/outreach/batch-send' && req.method === 'POST') {
+    if (!requireAdmin(req, res)) return;
     try {
-      const adminSecret = process.env.ADMIN_SECRET_KEY || 'jellycut_outreach_secret_2026';
-      const authHeader = req.headers.authorization || req.headers['x-admin-token'] || '';
-      const token = authHeader.replace(/^Bearer\s+/i, '').trim();
-
-      if (!token || token !== adminSecret) {
-        res.writeHead(401, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: 'Unauthorized: Valid admin secret required' }));
-        return;
-      }
-
       const body = await readBody(req);
       const { items = [], delaySeconds = 5, isSimulation = false } = body;
 
@@ -509,6 +558,7 @@ const server = http.createServer(async (req, res) => {
 
   // ── GET /api/outreach/leads ───────────────────────────────────────────
   if (url.pathname === '/api/outreach/leads' && req.method === 'GET') {
+    if (!requireAdmin(req, res)) return;
     try {
       const leads = getAllLeads();
       res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -522,6 +572,12 @@ const server = http.createServer(async (req, res) => {
 
   // ── POST /api/outreach/suppress ───────────────────────────────────────
   if (url.pathname === '/api/outreach/suppress' && req.method === 'POST') {
+    if (isRateLimited(req)) {
+      res.writeHead(429, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Too many requests. Please try again shortly.' }));
+      return;
+    }
+
     try {
       const body = await readBody(req);
       if (!body.email) {

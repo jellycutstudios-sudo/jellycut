@@ -9,6 +9,23 @@ export default defineConfig({
   resolve: {
     dedupe: ['react', 'react-dom']
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/')) {
+            return 'react-vendor'
+          }
+          if (id.includes('node_modules/framer-motion/')) {
+            return 'motion'
+          }
+          if (id.includes('node_modules/ai/') || id.includes('node_modules/@ai-sdk/')) {
+            return 'ai-sdk'
+          }
+        }
+      }
+    }
+  },
   server: {
     allowedHosts: true,
     proxy: {
@@ -20,6 +37,3 @@ export default defineConfig({
     }
   }
 })
-
-
-

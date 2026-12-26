@@ -1,0 +1,38 @@
+# Jellycut Studios
+
+> Creative and web studio based in Kooriyad, Kerala, India. We make AI video ads, brand identities, websites, and custom web apps — flat-rate, custom-quoted to scope, with no monthly retainers.
+
+Website: https://www.jellycutstudio.com/
+Contact: team@jellycutstudio.com
+Markets served: India (Kerala), United Arab Emirates, Bahrain, Saudi Arabia, Qatar, Oman, Kuwait, United States, United Kingdom, Australia, Canada.
+
+## Services
+
+- **AI Video Ads** (from $299, 48–72h first draft): Product commercials and paid social spots for Meta, TikTok, YouTube, and LinkedIn, delivered in 9:16, 16:9, and 1:1 MP4 formats.
+- **Brand Identity** (from $899, 2–7 days): Logos, typography, color systems, bilingual packaging, and environmental signage.
+- **Websites** (from $1,500, 3–14 days): Fast, responsive marketing sites and landing pages, including bilingual English and Arabic (RTL) builds.
+- **Web Apps** (from $2,500, 1–4 weeks): Custom portals, POS tools, calculators, and interactive MVPs built with React and Next.js.
+
+Most projects are custom-quoted based on scope. A 50% deposit starts production, refundable if the first draft misses the brief after revisions.
+
+## Selected Client Work
+
+- [Treat In Kerala](https://www.jellycutstudio.com/works/treat-in-kerala) — Bilingual English and Arabic (RTL) medical tourism platform (Next.js 16, React 19, 197 static routes, Groq AI patient concierge, SEO/AEO).
+- [Showaiter Plus](https://www.jellycutstudio.com/works/showaiter-plus-halwa-branding) — Luxury brand identity, bilingual packaging, and retail system for a traditional Bahraini halwa brand.
+- [asty](https://www.jellycutstudio.com/works/asty-construction-branding) — Architectural brand identity, wayfinding, fleet livery, and collateral for a Kerala construction and steel fabrication firm.
+- [Skylight Travel](https://www.jellycutstudio.com/works/skylight-travel-website) — Tourism, holiday packages, and visa website for a Sharjah, UAE travel agency.
+- [Filbey — The Neural Crunch](https://www.jellycutstudio.com/works/filbey-neural-crunch) — 20-second cinematic AI food commercial delivered in 48 hours.
+- [FeeSync](https://www.jellycutstudio.com/works/feesync-website) — Marketing site and onboarding experience for an automated recurring fee collection app.
+- [RuPOS Dine](https://www.jellycutstudio.com/works/rupos-dine) — Restaurant POS web app with table maps, tokens, and owner insights.
+- [FAWAH Fragrances](https://www.jellycutstudio.com/works/fawah-fragrances) — Photoreal CGI fragrance commercial.
+
+Concept studies in the portfolio are explicitly labeled with a "Concept" badge to distinguish them from commissioned client work.
+
+## Key Pages
+
+- [Portfolio & Case Studies](https://www.jellycutstudio.com/works)
+- [For Agencies (White-Label Production)](https://www.jellycutstudio.com/agencies)
+- [About Jellycut Studios](https://www.jellycutstudio.com/about)
+- [Blog](https://www.jellycutstudio.com/blog)
+- [Start a Project](https://www.jellycutstudio.com/contact)
+- [Sitemap](https://www.jellycutstudio.com/sitemap.xml)

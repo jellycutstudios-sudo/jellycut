@@ -8,7 +8,9 @@ export default function FeeSyncCaseStudyDetails({ project, onZoomIndex, setIsMod
     <div className="space-y-12 border-t border-line pt-10">
 
       {/* ── Production Brief & Audit Summary Card ── */}
-      <CaseStudySummaryCard 
+      <CaseStudySummaryCard
+        kind={project?.kind || 'client'}
+        disclaimer={project?.disclaimer || ''} 
         badge="Web Application Development • Verified Case Study"
         problem="Small businesses, academies, and residential communities struggled with fragmented spreadsheets, forgotten payment deadlines, and high default rates from manual payment chasing."
         role="Web application product design & frontend engineering: Designed the recurring payment scheduling engine, community setup wizard, customer payment portals, and live collection analytics dashboard."

@@ -36,7 +36,9 @@ export default function FilbeyCaseStudyDetails({ project, onZoomIndex, setIsModa
     <div className="space-y-16 border-t border-line pt-12">
 
       {/* ── Production Brief & Audit Summary Card ── */}
-      <CaseStudySummaryCard 
+      <CaseStudySummaryCard
+        kind={project?.kind || 'client'}
+        disclaimer={project?.disclaimer || ''} 
         badge="AI Video Ad Production • Verified Case Study"
         problem="Filbey needed a high-impact, scroll-stopping 15–20s social video campaign to break through commoditized fast-food advertising without spending $80k+ on traditional high-speed studio motion control rigs."
         role="End-to-end commercial production: Strategic angle ideation, hook scripting, neural physics video synthesis, 8K texture upscaling, custom phonk/foley sound engineering, and multi-format master cut."

@@ -1,14 +1,16 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  Send, Sparkles, ShieldCheck, CheckCircle2, AlertTriangle, 
-  RotateCcw, Eye, FileText, Globe, Mail, Building, 
-  Check, Lock, ExternalLink, X, RefreshCw, Trash2, Clock, Sliders
+  Send, Sparkles, ShieldCheck, CheckCircle2, 
+  RotateCcw, FileText, Mail, Building, 
+  Lock, ExternalLink, X, RefreshCw, Trash2, Clock, Sliders
 } from 'lucide-react';
+import AdminGate from '../components/AdminGate';
+import { adminFetch, getAdminToken, setAdminToken, clearAdminToken } from '../lib/adminClient';
 
 const ease = [0.16, 1, 0.3, 1];
 
-export default function AdminOutreach() {
+export default function AdminOutreach({ setRoute }) {
   const [email, setEmail] = useState('');
   const [companyName, setCompanyName] = useState('');
   const [websiteUrl, setWebsiteUrl] = useState('');
@@ -24,6 +26,10 @@ export default function AdminOutreach() {
   const [sendResult, setSendResult] = useState(null);
   const [showApprovalModal, setShowApprovalModal] = useState(false);
 
+  // Admin authentication — the token lives in sessionStorage, never in the bundle
+  const [adminToken, setAdminTokenState] = useState(getAdminToken());
+  const [authError, setAuthError] = useState('');
+
   // Campaign history
   const [campaignLeads, setCampaignLeads] = useState([]);
   const [isLoadingLeads, setIsLoadingLeads] = useState(false);
@@ -31,7 +37,6 @@ export default function AdminOutreach() {
   // 50-Lead Database state
   const [prospects, setProspects] = useState([]);
   const [prospectFilter, setProspectFilter] = useState('A'); // 'A' | 'Agency' | 'Brand' | 'All'
-  const [prospectSearch, setProspectSearch] = useState('');
 
   // Batch Outreach State
   const [selectedIds, setSelectedIds] = useState(new Set());
@@ -44,13 +49,47 @@ export default function AdminOutreach() {
   const [batchReport, setBatchReport] = useState(null);
 
   useEffect(() => {
+    if (!adminToken) return;
     fetchLeads();
     fetchProspects();
+  }, [adminToken]);
+
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      setAdminTokenState('');
+      setAuthError('Your admin key was refused. Unlock the console again.');
+    };
+    window.addEventListener('jellycut-admin-unauthorized', handleUnauthorized);
+    return () => window.removeEventListener('jellycut-admin-unauthorized', handleUnauthorized);
   }, []);
 
-  const fetchProspects = async () => {
+  const handleUnlock = async (token) => {
+    setAdminToken(token);
     try {
-      const res = await fetch('/api/outreach/prospects');
+      const res = await adminFetch('/api/outreach/leads');
+      if (!res.ok) {
+        clearAdminToken();
+        setAuthError('That key was refused.');
+        return;
+      }
+      const data = await res.json();
+      setCampaignLeads(data.leads || []);
+      setAuthError('');
+      setAdminTokenState(token);
+    } catch {
+      clearAdminToken();
+      setAuthError('Could not reach the outreach API. Is `npm run dev:api` running?');
+    }
+  };
+
+  const handleLock = () => {
+    clearAdminToken();
+    setAdminTokenState('');
+  };
+
+  async function fetchProspects() {
+    try {
+      const res = await adminFetch('/api/outreach/prospects');
       if (res.ok) {
         const data = await res.json();
         setProspects(data.prospects || []);
@@ -58,7 +97,7 @@ export default function AdminOutreach() {
     } catch (e) {
       console.warn('Failed to load prospects database:', e);
     }
-  };
+  }
 
   const handleSelectProspect = (p) => {
     setEmail(p.email || '');
@@ -94,7 +133,7 @@ export default function AdminOutreach() {
     setBatchReport(null);
 
     try {
-      const res = await fetch('/api/outreach/batch-generate', {
+      const res = await adminFetch('/api/outreach/batch-generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ prospects: valid })
@@ -127,7 +166,7 @@ export default function AdminOutreach() {
     setBatchReport(null);
 
     try {
-      const res = await fetch('/api/outreach/batch-generate', {
+      const res = await adminFetch('/api/outreach/batch-generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ prospects: selectedProspects })
@@ -166,12 +205,9 @@ export default function AdminOutreach() {
     setBatchReport(null);
 
     try {
-      const res = await fetch('/api/outreach/batch-send', {
+      const res = await adminFetch('/api/outreach/batch-send', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer jellycut_outreach_secret_2026'
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           items: batchDrafts.map(d => ({
             to: d.to,
@@ -199,10 +235,10 @@ export default function AdminOutreach() {
     }
   };
 
-  const fetchLeads = async () => {
+  async function fetchLeads() {
     setIsLoadingLeads(true);
     try {
-      const res = await fetch('/api/outreach/leads');
+      const res = await adminFetch('/api/outreach/leads');
       if (res.ok) {
         const data = await res.json();
         setCampaignLeads(data.leads || []);
@@ -222,7 +258,7 @@ export default function AdminOutreach() {
     setSendResult(null);
 
     try {
-      const res = await fetch('/api/outreach/analyze', {
+      const res = await adminFetch('/api/outreach/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -256,12 +292,9 @@ export default function AdminOutreach() {
     setSendResult(null);
 
     try {
-      const res = await fetch('/api/outreach/send', {
+      const res = await adminFetch('/api/outreach/send', {
         method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer jellycut_outreach_secret_2026'
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           to: currentLead.email,
           name: currentLead.companyName,
@@ -300,9 +333,19 @@ export default function AdminOutreach() {
     }
   };
 
+  if (!adminToken) {
+    return (
+      <AdminGate
+        onUnlock={handleUnlock}
+        error={authError}
+        setRoute={setRoute}
+      />
+    );
+  }
+
   return (
-    <div className="relative min-h-screen bg-paper text-ink pt-28 pb-24 px-6 md:px-12 lg:px-20 font-sans">
-      <div className="max-w-6xl mx-auto space-y-12">
+    <div className="relative min-h-screen bg-paper text-ink pt-28 md:pt-36 pb-20 md:pb-24 px-6 md:px-12 lg:px-24 font-sans">
+      <div className="max-w-7xl mx-auto space-y-12">
 
         {/* ── HEADER ── */}
         <div className="border-b border-line pb-8">
@@ -316,6 +359,25 @@ export default function AdminOutreach() {
           <p className="mt-2 text-muted text-sm sm:text-base font-light max-w-2xl">
             Research qualified international prospects, map them to the single best Jellycut service &amp; portfolio proof, and require human review before dispatching.
           </p>
+
+          <div className="mt-5 flex flex-wrap items-center gap-2">
+            <button
+              onClick={() => setRoute && setRoute('/plan')}
+              className="inline-flex items-center gap-2 bg-white border border-line hover:border-jelly-deep hover:bg-cream text-ink text-xs font-semibold px-4 py-2 rounded-full transition-all cursor-pointer"
+            >
+              <FileText className="w-3.5 h-3.5 text-jelly-deep" />
+              <span>Implementation plan</span>
+              <ExternalLink className="w-3 h-3 text-muted" />
+            </button>
+
+            <button
+              onClick={handleLock}
+              className="inline-flex items-center gap-2 bg-white border border-line hover:border-jelly-deep hover:bg-cream text-ink text-xs font-semibold px-4 py-2 rounded-full transition-all cursor-pointer"
+            >
+              <Lock className="w-3.5 h-3.5 text-jelly-deep" />
+              <span>Lock console</span>
+            </button>
+          </div>
         </div>
 
         {/* ── TWO COLUMN WORKBENCH ── */}

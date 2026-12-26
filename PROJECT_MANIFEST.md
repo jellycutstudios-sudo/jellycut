@@ -74,13 +74,14 @@ Jellycut Studios operates with a bifurcated business model targeting two distinc
   * **Video Synthesis:** Runway Gen-3, Kling AI, Luma Dream Machine
   * **Visual Assets:** Midjourney v6, Flux.1
   * **Voice & Audio:** ElevenLabs AI voice synthesis with licensed commercial soundbeds
-  * **Client-Side Video Processing:** In-browser canvas video upscaling and spatial watermark removal (`src/pages/Editor.jsx`).
+  * **Client-Side Video Processing:** In-browser format conversion (MP4, WebM, MOV) and video upscaling (`src/pages/Editor.jsx`).
 
 ### Email & Outreach Infrastructure
 * **SMTP Provider:** Nodemailer connected to Google SMTP (`jellycutstudios@gmail.com`) with App Passwords.
 * **Sender Mask:** `"Salman | Jellycut Studios" <jellycutstudios@gmail.com>`
 * **Reply-To:** `team@jellycutstudio.com` (Zoho Mail custom domain inbox)
 * **Outreach Tracking:** Local append-only log at [`outreach-log.json`](./outreach-log.json) preventing duplicate lead pitches.
+* **Admin Security:** Every `/api/outreach/*` endpoint (and `/api/send-outreach`) requires `ADMIN_SECRET_KEY`, checked by `api/adminAuth.js` with a timing-safe compare. There is no fallback secret. The `/admin/outreach` console asks for the key once per session and keeps it in `sessionStorage`; its PII stores (`data/outreach-store.json`, `outreach-log.json`) are gitignored.
 
 ---
 
@@ -95,7 +96,7 @@ Jellycut Studios operates with a bifurcated business model targeting two distinc
 │   ├── Comparison Table (Traditional Agency vs Jellycut)
 │   ├── 3-Step Process (15-min brief -> 48-72h build -> Ship)
 │   ├── Client Testimonials & Global Market trust badges
-│   ├── Interactive Price Estimator
+│   ├── Project Estimator (studio-direct pricing, 50% deposit link)
 │   └── Studio FAQ Accordion
 │
 ├── /works (Portfolio & Case Studies)
@@ -124,14 +125,14 @@ Jellycut Studios operates with a bifurcated business model targeting two distinc
 │
 ├── /contact (Project Inquiry & Intake)
 │   ├── Interactive 3-step service selection
-│   ├── Direct WhatsApp redirect with pre-filled message generator
+│   ├── Email-first brief submission (+ booking link, WhatsApp secondary)
 │   └── Direct office contacts & location pin
 │
 ├── /blog (Creative Engineering & Insights)
 │   └── Detailed case study teardowns and AI production playbooks
 │
 └── /editor (Online Client-Side Video Tool)
-    ├── Canvas-based AI watermark removal
+    ├── Client-side format conversion (MP4 / WebM / MOV)
     └── Spatial interpolation video upscaling (480p/720p -> 1080p/4K)
 ```
 
@@ -159,9 +160,9 @@ Jellycut Studios operates with a bifurcated business model targeting two distinc
 | Service Category | Typical Deliverables | Turnaround Time | Delivery Model |
 | :--- | :--- | :--- | :--- |
 | **AI Video Ads & UGC** | 9:16 vertical, 16:9, 1:1, hook test packs, voiceovers | **48–72 Hours** | Fast-Track Creative Sprint |
-| **Brand Identity Systems** | Logos, color systems, typography scale, Figma kits | **3–5 Days** | Milestone Review |
-| **Marketing Landing Pages** | Framer/React responsive single-pages, micro-animations | **4–7 Days** | Milestone Sprint |
-| **Full-Stack Web Apps** | React/Node web applications, database, auth, APIs | **1–3 Weeks** | Agile Milestone Sprints |
+| **Brand Identity Systems** | Logos, color systems, typography scale, Figma kits | **2–7 Days** | Milestone Review |
+| **Marketing Landing Pages** | Framer/React responsive single-pages, micro-animations | **3–5 Days** | Milestone Sprint |
+| **Full-Stack Web Apps** | React/Node web applications, database, auth, APIs | **1–4 Weeks** | Agile Milestone Sprints |
 
 ---
 

@@ -1,7 +1,12 @@
 import { useEffect } from 'react';
+import { track } from '../lib/analytics';
 import { ArrowLeft, Calendar, Clock, Globe, User, Sparkles, ArrowRight } from 'lucide-react';
 
 export default function BlogPostDetail({ post, setRoute, setIsModalOpen }) {
+  useEffect(() => {
+    if (post) track('blog_post_view', { slug: post.slug, title: post.title });
+  }, [post]);
+
   
   // Scroll to top and inject JSON-LD schema on mount
   useEffect(() => {
@@ -77,10 +82,7 @@ export default function BlogPostDetail({ post, setRoute, setIsModalOpen }) {
   if (!post) return null;
 
   return (
-    <section className="relative min-h-screen bg-paper text-ink pt-32 pb-24 px-6 md:px-12 lg:px-24">
-      {/* Background Ambient Glow */}
-      <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-jelly/5 rounded-full blur-3xl -z-10 pointer-events-none" />
-
+    <section className="relative min-h-screen bg-paper text-ink pt-28 md:pt-36 pb-20 md:pb-24 px-6 md:px-12 lg:px-24">
       <div className="max-w-3xl mx-auto">
         
         {/* Back Link */}
@@ -227,7 +229,7 @@ export default function BlogPostDetail({ post, setRoute, setIsModalOpen }) {
 
             <div className="pt-2">
               <button
-                onClick={() => setIsModalOpen(true)}
+                onClick={() => { track('blog_cta_click', { slug: post.slug }); setIsModalOpen(true); }}
                 className="bg-jelly hover:bg-jelly/90 hover:scale-[1.02] text-ink rounded-full px-8 py-4 text-xs font-bold tracking-wide transition-all inline-flex items-center gap-2 cursor-pointer shadow-lg shadow-jelly/25"
               >
                 <span>Start Your Project Now</span>

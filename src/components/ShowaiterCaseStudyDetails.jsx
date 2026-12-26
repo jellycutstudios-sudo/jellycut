@@ -131,7 +131,9 @@ export default function ShowaiterCaseStudyDetails({ project, onZoomIndex, setIsM
     <div className="space-y-20 pt-2 pb-16">
 
       {/* ── Production Brief & Audit Summary Card ── */}
-      <CaseStudySummaryCard 
+      <CaseStudySummaryCard
+        kind={project?.kind || 'client'}
+        disclaimer={project?.disclaimer || ''} 
         badge="Brand Identity System • Verified Case Study"
         problem="A celebrated 100-year Bahraini halwa producer needed to evolve beyond heritage souq packaging to capture modern GCC luxury gifting and high-end hospitality without losing cultural authenticity."
         role="Complete brand identity overhaul: Bilingual Arabic/Latin typographic logo mark, signature color architecture, 6 bespoke packaging structural mockups, flagship boutique interior concepts, and executive brand manual."

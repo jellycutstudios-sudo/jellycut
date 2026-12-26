@@ -1,5 +1,6 @@
 import { sendOutreachEmail } from '../scripts/send-outreach.mjs';
 import { isSuppressed, markLeadSent, markLeadFailed, saveLead } from './outreachStore.js';
+import { requireAdmin } from './adminAuth.js';
 
 export const config = {
   runtime: 'nodejs',
@@ -10,15 +11,8 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  // Security: protect outbound sending endpoint with admin authentication
-  const adminSecret = process.env.ADMIN_SECRET_KEY || 'jellycut_outreach_secret_2026';
-  const authHeader = req.headers.authorization || req.headers['x-admin-token'] || '';
-  const token = authHeader.replace(/^Bearer\s+/i, '').trim();
-
-  // Also allow requests from local dev server loopback if header matches
-  if (!token || token !== adminSecret) {
-    return res.status(401).json({ error: 'Unauthorized: Valid admin secret required' });
-  }
+  // Security: the outbound sending endpoint requires the admin secret
+  if (!requireAdmin(req, res)) return;
 
   try {
     const { 

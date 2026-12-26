@@ -1,21 +1,27 @@
 /**
  * Jellycut Studios Lead Outreach Sender
- * 
+ *
  * Usage:
  *   node scripts/send-outreach.mjs --to "client@example.com" --name "Alex" --subject "Quick question about [Brand]" --body "Hey Alex..."
  *   node scripts/send-outreach.mjs --json "path/to/payload.json"
  *   node scripts/send-outreach.mjs --test
  */
 
-import nodemailer from 'nodemailer';
 import { readFileSync, existsSync, writeFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
+import {
+  sendMail,
+  verifyTransport,
+  senderIdentity,
+  complianceText,
+  complianceHTML,
+} from '../api/emailTransport.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const rootDir = join(__dirname, '..');
 
-// Load .env.local
+// Load .env.local before anything reads the environment
 const envPath = join(rootDir, '.env.local');
 if (existsSync(envPath)) {
   const envContent = readFileSync(envPath, 'utf-8');
@@ -27,36 +33,19 @@ if (existsSync(envPath)) {
   }
 }
 
-const GMAIL_USER = process.env.GMAIL_USER || 'jellycutstudios@gmail.com';
-const GMAIL_APP_PASSWORD = process.env.GMAIL_APP_PASSWORD;
-const REPLY_TO = process.env.REPLY_TO_EMAIL || 'team@jellycutstudio.com';
-const SENDER_NAME = process.env.OUTREACH_SENDER_NAME || 'Salman | Jellycut Studios';
 const LOG_FILE = join(rootDir, 'outreach-log.json');
 
-function getTransporter() {
-  if (!GMAIL_APP_PASSWORD) {
-    throw new Error('GMAIL_APP_PASSWORD is not set in .env.local. Please generate an App Password in your Google Account.');
-  }
-  return nodemailer.createTransport({
-    service: 'gmail',
-    auth: {
-      user: GMAIL_USER,
-      pass: GMAIL_APP_PASSWORD,
-    },
-  });
-}
-
 /**
- * Format plain text into clean, modern, high-deliverability HTML
+ * Format plain text into clean, modern, high-deliverability HTML.
+ * Every message ends with the unsubscribe route and postal address.
  */
-export function formatOutreachHTML(bodyText, recipientName = '') {
-  // Split into paragraphs
+export function formatOutreachHTML(bodyText, recipientName = '', recipientEmail = '') {
+  const identity = senderIdentity();
   const paragraphs = bodyText
     .split(/\n\s*\n/)
     .map(p => p.trim())
     .filter(Boolean)
     .map(p => {
-      // Convert single line breaks to <br>
       const withBr = p.replace(/\n/g, '<br/>');
       return `<p style="margin: 0 0 16px 0; font-size: 15px; line-height: 1.65; color: #1f2937;">${withBr}</p>`;
     })
@@ -74,14 +63,16 @@ export function formatOutreachHTML(bodyText, recipientName = '') {
     
     <!-- Signature -->
     <div style="margin-top: 28px; padding-top: 20px; border-top: 1px solid #f3f4f6; font-size: 14px; color: #4b5563;">
-      <p style="margin: 0 0 4px 0; font-weight: 600; color: #111827;">${SENDER_NAME}</p>
+      <p style="margin: 0 0 4px 0; font-weight: 600; color: #111827;">${identity.name}</p>
       <p style="margin: 0 0 6px 0; font-size: 13px; color: #6b7280;">AI Video Ads & Creative Direction · Jellycut Studios</p>
       <p style="margin: 0; font-size: 13px;">
-        <a href="https://jellycutstudio.com" style="color: #2563eb; text-decoration: none; font-weight: 500;">jellycutstudio.com</a>
+        <a href="${identity.siteUrl}" style="color: #2563eb; text-decoration: none; font-weight: 500;">jellycutstudio.com</a>
         <span style="color: #9ca3af; margin: 0 6px;">·</span>
-        <a href="mailto:${REPLY_TO}" style="color: #4b5563; text-decoration: none;">${REPLY_TO}</a>
+        <a href="mailto:${identity.replyTo}" style="color: #4b5563; text-decoration: none;">${identity.replyTo}</a>
       </p>
     </div>
+
+    ${complianceHTML(recipientEmail)}
   </div>
 </body>
 </html>`;
@@ -104,52 +95,47 @@ function appendToLog(entry) {
 }
 
 /**
- * Main send function
+ * Main send function — one transport (Resend or Gmail), always compliant.
  */
 export async function sendOutreachEmail({ to, name = '', subject, body, isHtml = false }) {
   if (!to) throw new Error('Recipient email (to) is required.');
   if (!subject) throw new Error('Email subject is required.');
   if (!body) throw new Error('Email body is required.');
 
-  const transporter = getTransporter();
+  const htmlContent = isHtml ? body : formatOutreachHTML(body, name, to);
+  const textContent = isHtml
+    ? body.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+    : `${body}\n\n${complianceText(to)}`;
 
-  const htmlContent = isHtml ? body : formatOutreachHTML(body, name);
-  const textContent = body;
-
-  const mailOptions = {
-    from: `"${SENDER_NAME}" <${GMAIL_USER}>`,
-    to: to,
-    replyTo: REPLY_TO,
-    subject: subject,
+  const info = await sendMail({
+    to,
+    subject,
     text: textContent,
     html: htmlContent,
-  };
-
-  const info = await transporter.sendMail(mailOptions);
+  });
 
   appendToLog({
     to,
     name,
     subject,
     messageId: info.messageId,
+    provider: info.provider,
   });
 
-  return { success: true, messageId: info.messageId };
+  return { success: true, messageId: info.messageId, provider: info.provider };
 }
 
 // CLI handler
 async function main() {
   const args = process.argv.slice(2);
-  
+
   if (args.includes('--test')) {
-    console.log(`\n🧪 Testing connection with: ${GMAIL_USER}`);
-    console.log(`   Reply-To set to: ${REPLY_TO}`);
+    console.log(`\n🧪 Testing the configured email transport…`);
     try {
-      const transporter = getTransporter();
-      await transporter.verify();
-      console.log('✅ SMTP connection successfully authenticated!\n');
+      const result = await verifyTransport();
+      console.log(`✅ ${result.provider} transport verified. Sending as ${result.from}\n`);
     } catch (err) {
-      console.error('❌ Connection verification failed:', err.message);
+      console.error('❌ Transport verification failed:', err.message);
       process.exit(1);
     }
     return;
@@ -188,15 +174,16 @@ Usage:
     process.exit(1);
   }
 
+  const identity = senderIdentity();
   console.log(`\n📤 Sending outreach email...`);
   console.log(`   To:       ${to}`);
-  console.log(`   From:     "${SENDER_NAME}" <${GMAIL_USER}>`);
-  console.log(`   Reply-To: ${REPLY_TO}`);
+  console.log(`   From:     "${identity.name}" <${identity.from}>`);
+  console.log(`   Reply-To: ${identity.replyTo}`);
   console.log(`   Subject:  ${subject}\n`);
 
   try {
     const result = await sendOutreachEmail({ to, name, subject, body });
-    console.log(`✅ Email sent successfully! MessageId: ${result.messageId}`);
+    console.log(`✅ Email sent via ${result.provider}! MessageId: ${result.messageId}`);
     console.log(`📋 Logged to outreach-log.json`);
   } catch (err) {
     console.error(`❌ Failed to send email: ${err.message}`);
@@ -207,4 +194,3 @@ Usage:
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   main();
 }
-

@@ -35,3 +35,7 @@ restore_workspace_images.cjs
 Storyboard_for_Filbey_commercial_2K_202607162313.jpeg
 
 .env*
+
+# Outreach data — contains prospect PII and outreach history, kept local only
+data/outreach-store.json
+outreach-log.json

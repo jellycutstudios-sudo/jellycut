@@ -7,21 +7,37 @@ export default function CaseStudySummaryCard({
   qualityVerification,
   outcome,
   aiVsHuman = null,
+  kind = 'client',
+  disclaimer = '',
   badge = 'Verified Case Study'
 }) {
+  const isConcept = kind === 'concept';
+  const badgeLabel = isConcept ? 'Concept Study — Unaffiliated' : (badge || 'Client Case Study');
+  const badgeClasses = isConcept
+    ? 'bg-amber-50 border-amber-200 text-amber-700'
+    : 'bg-[#f0fbe8] border-[#c8f0a0] text-[#2d7a00]';
+  const disclosure = disclaimer || (isConcept
+    ? 'Independent concept study by Jellycut Studios. Unaffiliated with the brand; not a commissioned campaign.'
+    : '');
   return (
     <div className="bg-[#fafbf7] border border-line rounded-3xl p-6 sm:p-8 md:p-10 shadow-sm mb-12">
       
       {/* Top Header Badge */}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-6 border-b border-line/60">
-        <div className="inline-flex items-center gap-2 bg-[#f0fbe8] border border-[#c8f0a0] rounded-full px-3.5 py-1 text-[11px] font-bold text-[#2d7a00] font-mono tracking-wider uppercase">
-          <span className="w-1.5 h-1.5 rounded-full bg-jelly animate-pulse" />
-          <span>{badge}</span>
+        <div className={`inline-flex items-center gap-2 border rounded-full px-3.5 py-1 text-[11px] font-bold font-mono tracking-wider uppercase ${badgeClasses}`}>
+          <span className={`w-1.5 h-1.5 rounded-full ${isConcept ? 'bg-amber-500' : 'bg-jelly animate-pulse'}`} />
+          <span>{badgeLabel}</span>
         </div>
         <span className="text-xs font-mono text-muted uppercase tracking-widest">
-          Production &amp; Engineering Audit
+          {isConcept ? 'Independent Study' : 'Production & Engineering Audit'}
         </span>
       </div>
+
+      {disclosure && (
+        <p className="text-[11px] text-muted font-light leading-relaxed mb-6 -mt-2">
+          {disclosure}
+        </p>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10">
         

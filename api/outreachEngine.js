@@ -186,6 +186,19 @@ export function determineOpportunity({ leadType, company, domain, country }) {
 /**
  * Generate high-converting, compliant email text using deterministic template or Groq
  */
+const OUTREACH_UTM = 'utm_source=outreach&utm_medium=email&utm_campaign=prospect_pitch';
+
+/**
+ * Tag every site link in a generated pitch so replies and visits can be
+ * attributed to the outreach campaign.
+ */
+function addOutreachUtm(text) {
+  return String(text || '').replace(/https:\/\/jellycutstudio\.com(\/[^\s),]*)?/g, (url) => {
+    const separator = url.includes('?') ? '&' : '?';
+    return `${url}${separator}${OUTREACH_UTM}`;
+  });
+}
+
 export async function generatePersonalizedPitch({ email, companyName, websiteUrl, country, leadType, customAngle = null }) {
   const { company, domain, isGenericEmail } = extractCompanyInfo(email, companyName, websiteUrl);
   const opp = determineOpportunity({ leadType, company, domain, country });
@@ -251,7 +264,7 @@ CRITICAL RULES:
             confidenceLevel: confidence,
             sources,
             subject: parsed.subject,
-            body: appendComplianceFooter(parsed.body, domain),
+            body: appendComplianceFooter(addOutreachUtm(parsed.body), domain, email),
             isAiGenerated: true
           };
         }
@@ -361,7 +374,7 @@ https://jellycutstudio.com · team@jellycutstudio.com`;
     confidenceLevel: confidence,
     sources,
     subject,
-    body: appendComplianceFooter(body, domain),
+    body: appendComplianceFooter(addOutreachUtm(body), domain, email),
     isAiGenerated: false
   };
 }
@@ -369,15 +382,18 @@ https://jellycutstudio.com · team@jellycutstudio.com`;
 /**
  * Append international anti-spam compliance opt-out notice
  */
-function appendComplianceFooter(bodyText, domain) {
+function appendComplianceFooter(bodyText, domain, email) {
   // If opt-out line already present, avoid duplicate
   if (bodyText.includes('unsubscribe') || bodyText.includes('opt out')) {
     return bodyText;
   }
+  const unsubscribe = `https://www.jellycutstudio.com/unsubscribe?e=${encodeURIComponent(email || domain || '')}`;
   return `${bodyText}
 
 ---
-Opt-out: If you'd prefer not to hear from us, reply "opt-out" and we'll immediately remove ${domain} from our contacts.
-Jellycut Studios · Kerala, India · jellycutstudio.com`;
+You received this because we researched ${domain || 'your brand'} for a creative partnership.
+Unsubscribe: ${unsubscribe}
+Opt-out: reply "opt-out" and we will remove you immediately.
+Jellycut Studios · Kooriyad, Kerala, India`;
 }
 

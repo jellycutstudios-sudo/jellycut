@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { track } from '../lib/analytics';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ExternalLink, Calendar, CheckCircle, ZoomIn, X, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 import DiorCaseStudyDetails from '../components/DiorCaseStudyDetails';
@@ -23,6 +24,7 @@ export default function ProjectDetail({ project, setRoute, setIsModalOpen }) {
   // Scroll to top on mount
   useEffect(() => {
     window.scrollTo(0, 0);
+    if (project) track('case_study_view', { slug: project.slug, title: project.title });
   }, [project]);
 
   const projectImages = useMemo(() => {
@@ -52,8 +54,8 @@ export default function ProjectDetail({ project, setRoute, setIsModalOpen }) {
   if (!project) return null;
 
   return (
-    <section className="relative min-h-screen bg-paper text-ink pt-32 pb-24 px-6 md:px-12 lg:px-20">
-      <div className="max-w-6xl mx-auto">
+    <section className="relative min-h-screen bg-paper text-ink pt-28 md:pt-36 pb-20 md:pb-24 px-6 md:px-12 lg:px-24">
+      <div className="max-w-7xl mx-auto">
         
         {/* Back Link */}
         <button
@@ -66,12 +68,24 @@ export default function ProjectDetail({ project, setRoute, setIsModalOpen }) {
 
         {/* Dynamic Title / Metadata */}
         <div className="mb-10">
-          <span className="bg-cream border border-line text-jelly-deep px-3 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider font-mono shadow-sm inline-block mb-4">
-            {project.category}
-          </span>
+          <div className="flex flex-wrap items-center gap-2 mb-4">
+            <span className="bg-cream border border-line text-jelly-deep px-3 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider font-mono shadow-sm inline-block">
+              {project.category}
+            </span>
+            {project.kind === 'concept' && (
+              <span className="bg-amber-50 border border-amber-200 text-amber-700 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider font-mono">
+                Concept Study — Unaffiliated
+              </span>
+            )}
+          </div>
           <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl text-ink leading-[1.1] font-normal tracking-tight">
             {project.title}
           </h1>
+          {project.kind === 'concept' && (
+            <p className="mt-3 text-[11px] sm:text-xs text-muted font-light leading-relaxed max-w-xl">
+              {project.disclaimer || 'Independent concept study by Jellycut Studios. Unaffiliated with the brand; not a commissioned campaign.'}
+            </p>
+          )}
         </div>
 
         {/* Hero Media Container */}
@@ -81,13 +95,13 @@ export default function ProjectDetail({ project, setRoute, setIsModalOpen }) {
               setLightboxImageIndex(activeImageIndex);
             }
           }}
-          className={`w-full aspect-[16/9] sm:h-[480px] md:h-[600px] bg-gradient-to-br ${project.color} rounded-[32px] relative overflow-hidden cursor-zoom-in group/header border border-line shadow-xl mb-14`}
+          className={`w-full aspect-[16/9] sm:h-[480px] md:h-[600px] bg-gradient-to-br ${project.color} rounded-2xl relative overflow-hidden cursor-zoom-in group/header border border-line mb-14`}
         >
           {((project.images && project.images[activeImageIndex]) || project.image) && (
             <>
               <img 
                 src={(project.images && project.images[activeImageIndex]) || project.image} 
-                alt={project.title} 
+                alt={(project.imageAlts && project.imageAlts[activeImageIndex]) || project.title} 
                 className={`absolute inset-0 w-full h-full z-0 transition-all duration-750 group-hover/header:scale-[1.02] ${project.imageFit || 'object-cover'}`} 
               />
               <div className="absolute inset-0 bg-black/20 group-hover/header:bg-black/35 transition-colors duration-300 z-0" />
@@ -138,6 +152,24 @@ export default function ProjectDetail({ project, setRoute, setIsModalOpen }) {
                 <p className="text-ink text-base md:text-lg font-light leading-relaxed font-sans">
                   {project.longDescription}
                 </p>
+              </div>
+            )}
+
+            {/* Tech Stack — shown only for projects that define techStack */}
+            {project.techStack && project.techStack.length > 0 && (
+              <div className="border-t border-line pt-10 space-y-5">
+                <h2 className="text-xs font-semibold uppercase tracking-widest text-muted font-mono">Tech Stack</h2>
+                <dl className="divide-y divide-line border-t border-b border-line">
+                  {project.techStack.map((item) => (
+                    <div
+                      key={item.label}
+                      className="py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 items-baseline"
+                    >
+                      <dt className="sm:col-span-4 text-sm font-semibold text-ink font-sans">{item.label}</dt>
+                      <dd className="sm:col-span-8 text-sm text-muted font-sans">{item.detail}</dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
             )}
 
@@ -230,7 +262,7 @@ export default function ProjectDetail({ project, setRoute, setIsModalOpen }) {
                       >
                         <img 
                           src={img} 
-                          alt={`${project.title} screenshot ${idx + 1}`} 
+                          alt={(project.imageAlts && project.imageAlts[idx]) || `${project.title} screenshot ${idx + 1}`} 
                           className="absolute inset-0 w-full h-full object-cover"
                         />
                         <div className={`absolute inset-0 bg-black/10 hover:bg-transparent transition-colors duration-300 ${activeImageIndex === idx ? 'bg-transparent' : ''}`} />
@@ -246,7 +278,7 @@ export default function ProjectDetail({ project, setRoute, setIsModalOpen }) {
           <div className="md:col-span-4 space-y-8 sticky top-28">
             
             {/* Metadata Box */}
-            <div className="bg-white border border-line rounded-3xl p-6 shadow-sm space-y-6">
+            <div className="bg-white border border-line rounded-2xl p-6 space-y-6">
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
                   <Calendar className="w-5 h-5 text-jelly-deep flex-shrink-0" />
@@ -267,12 +299,12 @@ export default function ProjectDetail({ project, setRoute, setIsModalOpen }) {
             </div>
 
             {/* Deliverables Box */}
-            <div className="bg-cream/45 border border-line/65 rounded-3xl p-6 space-y-4">
+            <div className="bg-paper border-t border-b border-ink/15 py-6 space-y-4">
               <h3 className="text-[10px] font-semibold uppercase tracking-wider text-muted font-mono">Key Deliverables</h3>
-              <ul className="space-y-2.5 text-xs text-ink font-medium">
+              <ul className="space-y-2.5 text-sm text-ink">
                 {project.deliverables.map((del, idx) => (
-                  <li key={idx} className="flex items-start gap-2 bg-white rounded-xl p-3 border border-line/45">
-                    <span className="h-1.5 w-1.5 rounded-full bg-jelly mt-1.5 flex-shrink-0" />
+                  <li key={idx} className="flex items-start gap-2.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-jelly mt-2 flex-shrink-0" />
                     <span>{del}</span>
                   </li>
                 ))}
@@ -280,7 +312,7 @@ export default function ProjectDetail({ project, setRoute, setIsModalOpen }) {
             </div>
 
             {/* Project Call to Action */}
-            <div className="bg-ink text-white rounded-3xl p-6 shadow-md space-y-4 text-center">
+            <div className="bg-ink text-white rounded-2xl p-6 space-y-4 text-center">
               <Sparkles className="w-6 h-6 text-jelly mx-auto animate-pulse" />
               <div>
                 <h4 className="text-sm font-bold">Want similar results?</h4>

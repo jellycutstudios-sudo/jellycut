@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, X, ArrowRight, Check } from 'lucide-react';
+import { ArrowLeft, X, ArrowRight, Check, Calendar, MessageSquare, Loader2 } from 'lucide-react';
+import { submitInquiry, readInquiryPrefill, clearInquiryPrefill, inquiryWhatsAppLink } from '../lib/inquiry';
+import { depositUrl, depositAmount, studio } from '../data/studio';
+import { track } from '../lib/analytics';
 
 const SERVICES = [
-  { id: 'ai-video-ad',    label: 'Video Ad',      desc: 'Short-form ad for your product or brand' },
-  { id: 'brand-identity', label: 'Logo & Brand',  desc: 'A professional identity that lasts' },
-  { id: 'website',        label: 'Website / App', desc: 'A fast, stunning online presence' },
-  { id: 'not-sure',       label: 'Not sure yet',  desc: "Let's figure it out together" },
+  { id: 'ai-video-ad',    label: 'Video Ad',     desc: 'Short-form ad for your product or brand', scopeKey: 'video' },
+  { id: 'brand-identity', label: 'Logo & Brand', desc: 'A professional identity that lasts',      scopeKey: 'brand' },
+  { id: 'website',        label: 'Website / App', desc: 'A fast, stunning online presence',        scopeKey: 'web' },
+  { id: 'not-sure',       label: 'Not sure yet',  desc: "Let's figure it out together",           scopeKey: null },
 ];
 
 const ease = [0.16, 1, 0.3, 1];
@@ -19,12 +22,43 @@ const slide = {
 };
 
 export default function ProjectModal({ isOpen, onClose, isMobile }) {
-  const [step, setStep]       = useState(1);
-  const [service, setService] = useState('');
-  const [name, setName]       = useState('');
-  const [email, setEmail]     = useState('');
+  const [step, setStep]         = useState(1);
+  const [service, setService]   = useState('');
+  const [name, setName]         = useState('');
+  const [email, setEmail]       = useState('');
+  const [phone, setPhone]       = useState('');
+  const [isSending, setIsSending] = useState(false);
+  const [error, setError]       = useState('');
+  const [prefill, setPrefill]   = useState(null);
 
-  const reset = () => { setStep(1); setService(''); setName(''); setEmail(''); };
+  const reset = () => {
+    setStep(1);
+    setService('');
+    setName('');
+    setEmail('');
+    setPhone('');
+    setIsSending(false);
+    setError('');
+    setPrefill(null);
+  };
+
+  // Pick up a budget carried over from the estimator (adjust state on open)
+  const [wasOpen, setWasOpen] = useState(false);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    if (isOpen) {
+      const saved = readInquiryPrefill();
+      if (saved) {
+        const match = SERVICES.find(s => s.scopeKey === saved.service);
+        if (match) {
+          setService(match.id);
+          setStep(2);
+          setPrefill(saved);
+        }
+        clearInquiryPrefill();
+      }
+    }
+  }
 
   const handleClose = () => {
     onClose();
@@ -33,20 +67,50 @@ export default function ProjectModal({ isOpen, onClose, isMobile }) {
 
   const handleServicePick = (id) => {
     setService(id);
+    setError('');
+    track('inquiry_service_selected', { service: id });
     setStep(2);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!name || !email) return;
+    if (!name || !email || isSending) return;
+    setIsSending(true);
+    setError('');
+
     const svc = SERVICES.find(s => s.id === service);
-    const text = `Hello Jellycut Studios! 👋\n\nI'd love to start a project.\n\n• Name: ${name}\n• Email: ${email}\n• Looking for: ${svc?.label || service}`;
-    window.open(`https://wa.me/919400025062?text=${encodeURIComponent(text)}`, '_blank');
-    setStep(3);
-    setTimeout(handleClose, 3500);
+    const scope = prefill && svc?.scopeKey === prefill.service
+      ? `${prefill.label} — $${prefill.price}`
+      : '';
+
+    try {
+      await submitInquiry({
+        name,
+        email,
+        phone,
+        service: svc?.label || service,
+        scope,
+        price: prefill?.price || null,
+        rush: !!prefill?.rush,
+        source: 'inquiry_modal',
+      });
+      track('inquiry_submitted', { service: svc?.label || service, source: 'inquiry_modal' });
+      setStep(3);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setIsSending(false);
+    }
   };
 
   const selectedSvc = SERVICES.find(s => s.id === service);
+  const depositLink = prefill ? depositUrl(prefill.service, prefill.scope) : null;
+  const depositValue = prefill ? depositAmount(prefill.price) : null;
+  const whatsappHref = inquiryWhatsAppLink({
+    name: name || 'there',
+    email: email || '—',
+    service: selectedSvc?.label || service,
+  });
 
   return (
     <AnimatePresence>
@@ -188,17 +252,55 @@ export default function ProjectModal({ isOpen, onClose, isMobile }) {
                           className="w-full bg-white border border-line rounded-xl px-4 py-3.5 text-base text-ink placeholder:text-muted/40 focus:outline-none focus:border-jelly-deep transition-colors shadow-sm"
                         />
                       </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-muted uppercase tracking-widest font-mono mb-2">
+                          Phone or WhatsApp <span className="font-light normal-case tracking-normal">(optional)</span>
+                        </label>
+                        <input
+                          type="tel"
+                          value={phone}
+                          onChange={e => setPhone(e.target.value)}
+                          placeholder="+1 415 555 0134"
+                          className="w-full bg-white border border-line rounded-xl px-4 py-3.5 text-base text-ink placeholder:text-muted/40 focus:outline-none focus:border-jelly-deep transition-colors shadow-sm"
+                        />
+                      </div>
+
+                      {prefill && (
+                        <p className="text-[11px] text-muted font-mono">
+                          Budget carried over: ${prefill.price}
+                          {prefill.rush ? ' · priority rush' : ''}
+                        </p>
+                      )}
+
+                      {error && (
+                        <p className="text-xs text-red-600 font-light">
+                          {error}{' '}
+                          <a href={`mailto:${studio.contact.email}?subject=Project inquiry`} className="underline">
+                            Email us instead
+                          </a>
+                        </p>
+                      )}
 
                       <div className="mt-auto pt-2">
                         <button
                           type="submit"
-                          className="w-full bg-ink text-white font-bold text-sm py-4 rounded-xl hover:bg-jelly-deep transition-all active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2 tracking-wide"
+                          disabled={isSending}
+                          className="w-full bg-ink text-white font-bold text-sm py-4 rounded-xl hover:bg-jelly-deep disabled:opacity-60 transition-all active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2 tracking-wide"
                         >
-                          <span>Send via WhatsApp</span>
-                          <ArrowRight className="w-4 h-4" />
+                          {isSending ? (
+                            <>
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                              Sending…
+                            </>
+                          ) : (
+                            <>
+                              <span>Send project brief</span>
+                              <ArrowRight className="w-4 h-4" />
+                            </>
+                          )}
                         </button>
                         <p className="text-center text-[11px] text-muted mt-3 font-light">
-                          Opens WhatsApp with your details pre-filled.
+                          Goes straight to our inbox — no calls required.
                         </p>
                       </div>
                     </form>
@@ -212,7 +314,7 @@ export default function ProjectModal({ isOpen, onClose, isMobile }) {
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ ease, duration: 0.4 }}
-                    className="flex flex-col items-center justify-center flex-1 text-center py-10 gap-5"
+                    className="flex flex-col items-center justify-center flex-1 text-center py-6 gap-4"
                   >
                     <motion.div
                       initial={{ scale: 0, rotate: -10 }}
@@ -223,11 +325,54 @@ export default function ProjectModal({ isOpen, onClose, isMobile }) {
                       <Check className="w-7 h-7 text-jelly-deep" strokeWidth={2.5} />
                     </motion.div>
                     <div>
-                      <h2 className="font-serif text-2xl text-ink font-normal mb-1">You're all set</h2>
-                      <p className="text-muted text-sm font-light leading-relaxed max-w-[200px] mx-auto">
-                        Thanks, <strong className="text-ink font-semibold">{name}</strong>. We'll be in touch soon.
+                      <h2 className="font-serif text-2xl text-ink font-normal mb-1">Brief received</h2>
+                      <p className="text-muted text-sm font-light leading-relaxed max-w-[260px] mx-auto">
+                        Thanks, <strong className="text-ink font-semibold">{name}</strong>. We'll reply
+                        to <strong className="text-ink font-semibold">{email}</strong> within 24 hours.
                       </p>
                     </div>
+
+                    <div className="w-full pt-2 space-y-2">
+                      {depositLink ? (
+                        <a
+                          href={depositLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => track('inquiry_deposit_click', { service: selectedSvc?.label })}
+                          className="w-full bg-ink text-white font-semibold text-sm py-3.5 rounded-xl hover:bg-jelly-deep transition-all flex items-center justify-center gap-2"
+                        >
+                          Reserve with a {studio.depositPercent}% deposit
+                          {depositValue ? ` ($${depositValue})` : ''}
+                        </a>
+                      ) : (
+                        <a
+                          href={studio.bookingUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => track('inquiry_booking_click')}
+                          className="w-full bg-ink text-white font-semibold text-sm py-3.5 rounded-xl hover:bg-jelly-deep transition-all flex items-center justify-center gap-2"
+                        >
+                          <Calendar className="w-4 h-4" />
+                          Pick a 15-minute slot
+                        </a>
+                      )}
+
+                      <a
+                        href={whatsappHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => track('whatsapp_click', { source: 'inquiry_modal' })}
+                        className="w-full bg-white border border-line text-ink font-semibold text-sm py-3 rounded-xl hover:border-jelly-deep hover:bg-cream transition-all flex items-center justify-center gap-2"
+                      >
+                        <MessageSquare className="w-4 h-4 text-jelly-deep" />
+                        Prefer WhatsApp instead
+                      </a>
+                    </div>
+
+                    <p className="text-[11px] text-muted font-light">
+                      Invoices are split {studio.depositPercent}/{100 - studio.depositPercent}, and the
+                      deposit is refunded if the first draft misses the brief.
+                    </p>
                   </motion.div>
                 )}
 

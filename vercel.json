@@ -1,11 +1,36 @@
 {
   "rewrites": [
     {
-      "source": "/((?!assets/|fav.png|logo.svg|hero.mp4|hero_poster.avif|jelly.avif|filbey_home.jpeg|filbey_detail.png|rupos_checkout.jpeg|rupos_tablet.jpeg|rupos_lifestyle.jpeg|robots.txt|sitemap.xml|.*\\..*$).*)",
+      "source": "/((?!assets/|fonts/|fav\\.png|logo\\.svg|og-image\\.jpg|hero_poster\\.webp|robots\\.txt|sitemap\\.xml|llms\\.txt|.*\\..*$).*)",
       "destination": "/index.html"
     }
   ],
   "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    },
     {
       "source": "/assets/(.*)",
       "headers": [
@@ -25,7 +50,7 @@
       ]
     },
     {
-      "source": "/(.*).(webp|avif|mp4|svg|png|ico)",
+      "source": "/(.*).(webp|avif|jpg|jpeg|mp4|svg|png|ico)",
       "headers": [
         {
           "key": "Cache-Control",

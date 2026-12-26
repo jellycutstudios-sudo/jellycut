@@ -1,33 +1,29 @@
 import { motion } from 'framer-motion';
-import { Calendar, Clock, Globe, ArrowRight, BookOpen } from 'lucide-react';
+import { Calendar, Clock, Globe, ArrowRight } from 'lucide-react';
 import { posts } from '../data/posts';
 
 const ease = [0.16, 1, 0.3, 1];
 
 export default function Blog({ setRoute }) {
   return (
-    <section className="relative min-h-screen bg-paper text-ink pt-32 pb-24 px-6 md:px-12 lg:px-24">
-      {/* Background Ambient Glow */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-jelly/5 rounded-full blur-3xl -z-10 pointer-events-none" />
-
-      <div className="max-w-5xl mx-auto space-y-16">
+    <section className="relative min-h-screen bg-paper text-ink pt-28 md:pt-36 pb-20 md:pb-24 px-6 md:px-12 lg:px-24">
+      <div className="max-w-7xl mx-auto">
         
         {/* Blog Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-4">
-          <div className="inline-flex items-center gap-2 bg-cream border border-line text-jelly-deep px-3 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider font-mono shadow-sm">
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>Insights &amp; Strategy</span>
-          </div>
-          <h1 id="blog-title" className="font-serif text-4xl sm:text-5xl md:text-6xl text-ink leading-[1.1] font-normal tracking-tight">
-            Creative Engineering Blog
+        <div className="max-w-3xl mb-12 md:mb-16">
+          <span className="text-jelly-deep text-xs font-semibold tracking-widest uppercase mb-3 block font-mono">
+            Insights &amp; Strategy
+          </span>
+          <h1 id="blog-title" className="font-serif text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-ink leading-[1.05] font-normal tracking-tight">
+            Journal.
           </h1>
-          <p className="text-muted text-sm md:text-base font-light leading-relaxed max-w-xl mx-auto font-sans">
-            Deep-dives into AI video ads, CGI product rendering, local direct-response UGC, and high-performance brand engineering.
+          <p className="mt-5 text-muted text-base md:text-lg font-normal leading-relaxed max-w-2xl font-sans">
+            Notes on AI video ads, brand identity, fast websites, and how we build for startups across India, the GCC, and beyond.
           </p>
         </div>
 
         {/* Blog Posts Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {posts.map((post, idx) => {
             return (
               <motion.article 
@@ -35,7 +31,7 @@ export default function Blog({ setRoute }) {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: idx * 0.1, ease }}
-                className="group flex flex-col bg-white border border-line rounded-[28px] overflow-hidden hover:shadow-xl transition-all duration-300 relative"
+                className="group flex flex-col bg-white border border-line rounded-2xl overflow-hidden hover:shadow-lg hover:border-jelly-mid/50 transition-all duration-300 relative"
               >
                 {/* Image Section */}
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-black/5 border-b border-line/45">

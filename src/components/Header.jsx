@@ -42,34 +42,32 @@ export default function Header({ currentRoute, setRoute, setIsModalOpen }) {
   }, [currentRoute]);
 
   const isHome = currentRoute === '/' || currentRoute === '' || currentRoute === '#/' || currentRoute === '#';
-  const isMenuDark = isMenuOpen;
-
-  // Text/border colour flips to white when menu overlay is open
-  const mutedColorClass = isMenuDark ? 'text-white/50' : 'text-muted';
 
   const menuItems = [
     { label: 'Home', path: '/' },
     { label: 'Works', path: '/works' },
     { label: 'For Agencies', path: '/agencies' },
-    { label: 'Blog', path: '/blog' },
-    { label: 'Editor', path: '/editor' },
-    { label: 'About Us', path: '/about' },
-    { label: 'Contact Us', path: '/contact' },
+    { label: 'About', path: '/about' },
+    { label: 'Contact', path: '/contact' },
   ];
 
 
   const handleNavClick = (path) => {
     if (path.startsWith('/#')) {
-      // It's an anchor on home page
-      setRoute('/');
+      const id = path.replace('/#', '');
       setIsMenuOpen(false);
+      if (isHome) {
+        const element = document.getElementById(id);
+        if (element) element.scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+      setRoute('/');
       setTimeout(() => {
-        const id = path.replace('/#', '');
         const element = document.getElementById(id);
         if (element) {
           element.scrollIntoView({ behavior: 'smooth' });
         }
-      }, 100);
+      }, 150);
     } else {
       setRoute(path);
       setIsMenuOpen(false);
@@ -78,29 +76,22 @@ export default function Header({ currentRoute, setRoute, setIsModalOpen }) {
 
   const headerPositionClass = isMenuOpen 
     ? 'fixed top-0 left-0 right-0' 
-    : (isHome ? 'absolute top-0 left-0 right-0' : 'relative');
+    : 'absolute top-0 left-0 right-0';
 
   return (
     <>
       {/* Desktop Navigation Header */}
-      <header className={`${headerPositionClass} ${isMenuOpen ? 'z-50' : 'z-30'} w-full px-12 py-8 justify-between items-center transition-colors duration-300 hidden md:flex`}>
-        
-        {/* Left: status label (Desktop) */}
-        <div className={`flex items-center gap-2 text-[11px] font-medium tracking-wider uppercase font-mono ${mutedColorClass}`}>
-          <span className="h-1.5 w-1.5 rounded-full bg-jelly animate-pulse" />
-          <span>🌍 Worldwide // Open</span>
-        </div>
-
+      <header className={`${headerPositionClass} ${isMenuOpen ? 'z-50' : 'z-30'} w-full pt-6 px-6 md:px-12 lg:px-24 justify-center items-center transition-colors duration-300 hidden md:flex pointer-events-none`}>
         {/* Center: Desktop Glass Nav Pill */}
         <motion.nav
-          className="glass-nav rounded-full px-2 py-1.5 flex items-center gap-1 md:gap-2 border mx-auto md:absolute md:left-1/2 md:-translate-x-1/2 md:top-6"
+          className="glass-nav rounded-full px-2 py-1.5 flex items-center gap-1 md:gap-2 border mx-auto pointer-events-auto"
           initial={{ y: -40, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.8, ease }}
         >
           <div 
             onClick={() => handleNavClick('/')}
-            className="flex items-center pl-1 pr-2 py-0.5 cursor-pointer"
+            className="flex items-center pl-2 pr-3 py-0.5 cursor-pointer"
           >
             <img
               src="/logo.svg"
@@ -125,18 +116,6 @@ export default function Header({ currentRoute, setRoute, setIsModalOpen }) {
               For Agencies
             </button>
             <button 
-              onClick={() => handleNavClick('/blog')} 
-              className={`px-3 py-1 hover:text-jelly-deep transition-colors cursor-pointer ${(currentRoute === '/blog' || currentRoute.startsWith('/blog/')) ? 'text-jelly-deep font-semibold' : ''}`}
-            >
-              Blog
-            </button>
-            <button 
-              onClick={() => handleNavClick('/editor')} 
-              className={`px-3 py-1 hover:text-jelly-deep transition-colors cursor-pointer ${(currentRoute === '/editor' || currentRoute === '/video-editor') ? 'text-jelly-deep font-semibold' : ''}`}
-            >
-              Editor
-            </button>
-            <button 
               onClick={() => handleNavClick('/about')} 
               className={`px-3 py-1 hover:text-jelly-deep transition-colors cursor-pointer ${currentRoute === '/about' ? 'text-jelly-deep font-semibold' : ''}`}
             >
@@ -152,7 +131,7 @@ export default function Header({ currentRoute, setRoute, setIsModalOpen }) {
 
           <button
             onClick={() => setIsModalOpen(true)}
-            className="bg-ink text-white hover:bg-ink/90 px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide transition-all shadow-sm cursor-pointer"
+            className="bg-ink text-white hover:bg-ink/90 px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide transition-all shadow-sm cursor-pointer ml-1"
           >
             Start a Project
           </button>

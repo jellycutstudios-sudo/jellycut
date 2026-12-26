@@ -43,8 +43,18 @@ async function main() {
   const allProspects = JSON.parse(readFileSync(prospectsPath, 'utf-8'));
   const validProspects = allProspects.filter(p => p.email && p.email.trim());
 
+  // Check pre-generated drafts from outreach-store
+  const storePath = join(rootDir, 'data', 'outreach-store.json');
+  let storeLeads = [];
+  if (existsSync(storePath)) {
+    try {
+      storeLeads = JSON.parse(readFileSync(storePath, 'utf-8')).leads || [];
+    } catch {}
+  }
+
   console.log(`📊 Found ${allProspects.length} total prospects in database.`);
-  console.log(`📧 ${validProspects.length} contacts have direct email addresses.\n`);
+  console.log(`📧 ${validProspects.length} contacts have direct email addresses.`);
+  console.log(`📝 Loaded ${storeLeads.length} prepared editorial pitches from store.\n`);
 
   let sentCount = 0;
   let skippedCount = 0;
@@ -66,17 +76,29 @@ async function main() {
     }
 
     try {
-      // 1. Generate customized proposal
-      const copy = await generatePersonalizedPitch({
-        email,
-        companyName: company,
-        websiteUrl: prospect.website || '',
-        country: prospect.country || 'United States',
-        leadType: prospect.segment?.toLowerCase().includes('agency') ? 'Agency' : 'Direct Brand'
-      });
+      // 1. Check existing draft or generate customized proposal
+      const existingDraft = storeLeads.find(l => l.email && l.email.toLowerCase().trim() === email.toLowerCase());
+      let subject = existingDraft?.subject;
+      let body = existingDraft?.body;
+      let recommendedService = existingDraft?.recommendedService;
+      let portfolioAnchor = existingDraft?.portfolioAnchor;
 
-      console.log(`   🎯 Pitch: "${copy.subject}"`);
-      console.log(`   🏷️  Service: ${copy.recommendedService} [Case Study: ${copy.portfolioAnchor}]`);
+      if (!subject || !body) {
+        const copy = await generatePersonalizedPitch({
+          email,
+          companyName: company,
+          websiteUrl: prospect.website || '',
+          country: prospect.country || 'United States',
+          leadType: prospect.segment?.toLowerCase().includes('agency') ? 'Agency' : 'Direct Brand'
+        });
+        subject = copy.subject;
+        body = copy.body;
+        recommendedService = copy.recommendedService;
+        portfolioAnchor = copy.portfolioAnchor;
+      }
+
+      console.log(`   🎯 Pitch: "${subject}"`);
+      console.log(`   🏷️  Service: ${recommendedService || 'Custom'} [Case Study: ${portfolioAnchor || 'Verified Study'}]`);
 
       if (isDryRun) {
         console.log(`   ✅ [Dry Run] Pitch validated. No actual email sent.`);
@@ -86,16 +108,16 @@ async function main() {
         const res = await sendOutreachEmail({
           to: email,
           name: company,
-          subject: copy.subject,
-          body: copy.body
+          subject,
+          body
         });
 
         saveLead({
           email,
           companyName: company,
           country: prospect.country,
-          subject: copy.subject,
-          body: copy.body,
+          subject,
+          body,
           status: 'sent',
           messageId: res.messageId,
           sentAt: new Date().toISOString()

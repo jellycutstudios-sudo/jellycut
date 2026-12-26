@@ -5,29 +5,54 @@ import { projects } from '../data/projects';
 
 const ease = [0.16, 1, 0.3, 1];
 
-const categories = ['All', 'AI Video Ads', 'Branding', 'Websites', 'Web Apps'];
+const categories = ['All', 'AI Video Ads', 'Branding', 'Websites', 'Web Apps', 'Concept Lab'];
 
-export default function Works({ setRoute }) {
-  const [selectedCategory, setSelectedCategory] = useState('All');
+function getInitialCategory(currentRoute) {
+  const query = (currentRoute && currentRoute.includes('?'))
+    ? currentRoute.split('?')[1]
+    : (typeof window !== 'undefined' ? window.location.search.slice(1) : '');
+  const param = new URLSearchParams(query).get('category');
+  if (param && categories.includes(param)) return param;
+  return 'All';
+}
 
-  const filteredProjects = selectedCategory === 'All'
+export default function Works({ setRoute, currentRoute }) {
+  const [routeSnapshot, setRouteSnapshot] = useState(currentRoute);
+  const [selectedCategory, setSelectedCategory] = useState(() => getInitialCategory(currentRoute));
+
+  if (routeSnapshot !== currentRoute) {
+    setRouteSnapshot(currentRoute);
+    setSelectedCategory(getInitialCategory(currentRoute));
+  }
+
+  const handleCategorySelect = (cat) => {
+    setSelectedCategory(cat);
+    const next = cat === 'All' ? '/works' : `/works?category=${encodeURIComponent(cat)}`;
+    if (window.location.pathname + window.location.search !== next) {
+      window.history.replaceState({}, '', next);
+    }
+  };
+
+  const filteredProjects = selectedCategory === 'Concept Lab'
+    ? projects.filter(p => p.kind === 'concept')
+    : selectedCategory === 'All'
     ? projects
     : projects.filter(p => p.category === selectedCategory);
 
   return (
-    <section className="relative min-h-screen bg-paper text-ink pt-32 md:pt-8 pb-20 px-6 md:px-12 lg:px-24">
+    <section className="relative min-h-screen bg-paper text-ink pt-28 md:pt-36 pb-20 md:pb-24 px-6 md:px-12 lg:px-24">
       <div className="max-w-7xl mx-auto">
         
         {/* Page Title */}
-        <div className="max-w-3xl mb-16 mt-8">
-          <span className="text-jelly-deep text-xs font-semibold tracking-widest uppercase mb-4 block font-mono">
-            Our Portfolio
+        <div className="max-w-3xl mb-12 md:mb-16">
+          <span className="text-jelly-deep text-xs font-semibold tracking-widest uppercase mb-3 block font-mono">
+            Portfolio
           </span>
-          <h1 className="font-serif text-5xl md:text-6xl lg:text-7xl text-ink leading-[1.05] font-normal tracking-tight">
-            Selected Works // Proof in the pixels.
+          <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-ink leading-[1.05] font-normal tracking-tight">
+            Selected work.
           </h1>
-          <p className="mt-5 text-muted text-sm md:text-base font-light leading-relaxed max-w-xl">
-            A showcase of scroll-stopping video ads, pristine brand identities, cinematic websites, and web applications. Built fast, refined by human craft.
+          <p className="mt-5 text-muted text-base md:text-lg font-normal leading-relaxed max-w-2xl">
+            Video ads, brand identities, bilingual websites, and web applications — built fast and directed by hand.
           </p>
         </div>
 
@@ -37,7 +62,7 @@ export default function Works({ setRoute }) {
             {categories.map((cat) => (
               <button
                 key={cat}
-                onClick={() => setSelectedCategory(cat)}
+                onClick={() => handleCategorySelect(cat)}
                 className={`relative px-5 py-2.5 rounded-full text-xs font-semibold tracking-wide transition-all duration-300 cursor-pointer select-none outline-none focus:outline-none focus:ring-0 active:scale-95 z-10 whitespace-nowrap ${
                   selectedCategory === cat 
                     ? 'text-paper font-bold shadow-sm' 
@@ -78,10 +103,10 @@ export default function Works({ setRoute }) {
                     onClick={() => {
                       setRoute('/works/' + project.slug);
                     }}
-                    className="group bg-white rounded-3xl overflow-hidden border border-line flex flex-col justify-between cursor-pointer hover:shadow-xl hover:border-jelly-mid/40 transition-all duration-500 h-[420px]"
+                    className="group bg-white rounded-2xl overflow-hidden border border-line flex flex-col justify-between cursor-pointer hover:shadow-lg hover:border-jelly-mid/50 transition-all duration-300"
                   >
                     {/* Top image/pattern container */}
-                    <div className={`h-60 w-full bg-gradient-to-br ${project.color} relative p-6 flex flex-col justify-between overflow-hidden`}>
+                    <div className={`aspect-[16/10] w-full bg-gradient-to-br ${project.color} relative p-4 flex flex-col justify-between overflow-hidden`}>
                       {/* Project Thumbnail Image */}
                       {project.image && (
                         <>
@@ -100,9 +125,16 @@ export default function Works({ setRoute }) {
                       
                       {/* Category tag & Video Badge */}
                       <div className="flex justify-between items-start relative z-10 w-full">
-                        <span className="bg-white/95 text-ink backdrop-blur-md rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-wider font-mono shadow-sm">
-                          {project.category}
-                        </span>
+                        <div className="flex flex-col items-start gap-1.5">
+                          <span className="bg-white/95 text-ink backdrop-blur-md rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-wider font-mono shadow-sm">
+                            {project.category}
+                          </span>
+                          {project.kind === 'concept' && (
+                            <span className="bg-amber-50/95 text-amber-700 border border-amber-200 backdrop-blur-md rounded-full px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider font-mono shadow-sm">
+                              Concept
+                            </span>
+                          )}
+                        </div>
                         {project.youtubeId ? (
                           <span className="bg-jelly text-ink backdrop-blur-md rounded-full px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider font-mono shadow-sm flex items-center gap-1">
                             <span className="h-1.5 w-1.5 rounded-full bg-ink animate-pulse" />
@@ -157,8 +189,8 @@ export default function Works({ setRoute }) {
                   We're cooking up something special in this category. In the meantime, check out our other work or reach out to start a project!
                 </p>
                 <button 
-                  onClick={() => setSelectedCategory('All')}
-                  className="mt-4 px-6 py-2 bg-ink text-white rounded-full text-xs font-semibold uppercase tracking-wider hover:bg-jelly-deep transition-colors"
+                  onClick={() => handleCategorySelect('All')}
+                  className="mt-4 px-6 py-2 bg-ink text-white rounded-full text-xs font-semibold uppercase tracking-wider hover:bg-jelly-deep transition-colors cursor-pointer"
                 >
                   View All Projects
                 </button>

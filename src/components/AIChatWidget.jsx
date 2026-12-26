@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useChat } from '@ai-sdk/react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { track } from '../lib/analytics';
 import { X, Send, User, Loader2 } from 'lucide-react';
 
 const getMessageText = (message) => {
@@ -226,7 +227,8 @@ export default function AIChatWidget() {
           phone,
           summary: messages.map(m => `[${m.role}] ${getMessageText(m)}`).join('\n')
         })
-      }).catch(err => console.error("Failed to send lead:", err));
+      }).then(() => track('chat_lead_submitted', { hasEmail: !!email, hasPhone: !!phone }))
+        .catch(err => console.error("Failed to send lead:", err));
     }
   }, [messages]);
 
@@ -241,14 +243,14 @@ export default function AIChatWidget() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-[98] bg-black/40 backdrop-blur-sm md:hidden"
+            className="fixed inset-0 z-[39] bg-black/40 backdrop-blur-sm md:hidden"
             onClick={() => setIsOpen(false)}
           />
         )}
       </AnimatePresence>
 
       {/* Widget container */}
-      <div className="fixed bottom-5 right-4 md:bottom-6 md:right-6 z-[99] font-sans">
+      <div className="fixed bottom-5 right-4 md:bottom-6 md:right-6 z-[40] font-sans">
         <AnimatePresence>
           {isOpen && (
             <motion.div
@@ -469,7 +471,7 @@ export default function AIChatWidget() {
 
         {/* FAB — absolute positioned so it always appears above the chat panel */}
         {!isOpen && (
-          <div className="relative z-[100]">
+          <div className="relative z-[41]">
             <motion.button
               whileHover={{ scale: 1.08 }}
               whileTap={{ scale: 0.92 }}
