@@ -71,7 +71,7 @@ function buildJsonLd(copy) {
       },
       {
         '@type': 'Article',
-        headline: copy.hero.h1,
+        headline: `${copy.hero.h1} ${copy.hero.h1Sub}`,
         description: copy.seoDescription,
         inLanguage: copy.htmlLang,
         datePublished: LAWS_META.publishedDate,
@@ -101,6 +101,7 @@ function buildSemanticFallback(copy) {
       (l) => `
       <section id="law-${l.slug}">
         <h2>${l.num}. ${esc(l.term)} — ${esc(l.headline)}</h2>
+        <p>${esc(l.situation)}</p>
         <p>${esc(l.explanation)}</p>
         <p><strong>${esc(copy.labels.example)}:</strong> ${esc(l.example)}</p>
         <p><strong>${esc(copy.labels.mistake)}:</strong> ${esc(l.mistake)}</p>
@@ -129,12 +130,11 @@ function buildSemanticFallback(copy) {
   ).join('\n          ');
 
   return `
-    <article style="max-width:720px;margin:0 auto;padding:24px;font-family:'Noto Sans Malayalam',system-ui,sans-serif;line-height:1.7;color:#171717;background:#F7F5EE;">
+    <article style="max-width:720px;margin:0 auto;padding:24px;font-family:'Anek Malayalam','Inter Tight',system-ui,sans-serif;line-height:1.8;color:#171717;background:#F7F5EE;">
       <header>
         <p><a href="/">Jellycut Studios</a> · <a href="${copy.nav.switchToHref}">${esc(copy.nav.switchToLabel)}</a></p>
-        <h1>${esc(copy.hero.h1)}</h1>
-        <p>${esc(copy.hero.hookLine1)} ${esc(copy.hero.hookLine2)}</p>
-        <p>${esc(copy.hero.description)}</p>
+        <h1>${esc(copy.hero.h1)} ${esc(copy.hero.h1Sub)}</h1>
+        ${copy.hero.descriptionParts.map((p) => `<p>${esc(p)}</p>`).join('\n        ')}
       </header>
       <section id="quick-answer">
         <h2>${esc(copy.quickAnswer.heading)}</h2>
@@ -173,18 +173,18 @@ function renderHtml(copy, assets) {
   const imageUrl = `${SITE_URL}${copy.ogImage}`;
   const jsonLd = JSON.stringify(buildJsonLd(copy));
   const altLang = copy.lang === 'ml' ? 'en' : 'ml';
-  const fontsLink =
-    'https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap';
+  const fontPreload =
+    copy.lang === 'ml'
+      ? '<link rel="preload" href="/fonts/anek-malayalam.woff2" as="font" type="font/woff2" crossorigin />'
+      : '';
 
   return `<!doctype html>
 <html lang="${copy.htmlLang}">
   <head>
     <meta charset="UTF-8" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="${fontsLink}" />
+    ${fontPreload}
     <link rel="icon" type="image/png" href="/fav.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 

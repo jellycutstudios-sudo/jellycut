@@ -16,17 +16,6 @@ import { track } from '../lib/analytics';
 import '../styles/laws.css';
 
 const CHECKLIST_STORAGE_KEY = 'jc_laws_checklist_v1';
-const FONT_LINK_ID = 'jc-noto-malayalam-font';
-
-function ensureMalayalamFont() {
-  if (typeof document === 'undefined' || document.getElementById(FONT_LINK_ID)) return;
-  const link = document.createElement('link');
-  link.id = FONT_LINK_ID;
-  link.rel = 'stylesheet';
-  link.href =
-    'https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap';
-  document.head.appendChild(link);
-}
 
 function loadCheckedItems() {
   try {
@@ -160,7 +149,6 @@ export default function LawsPage({ lang = 'ml', setRoute, setIsModalOpen }) {
   const completedChecklistRef = useRef(checked.every(Boolean));
 
   useEffect(() => {
-    ensureMalayalamFont();
     document.documentElement.lang = copy.htmlLang;
     track('marketing_guide_view', { language: lang });
     return () => {
@@ -465,24 +453,39 @@ export default function LawsPage({ lang = 'ml', setRoute, setIsModalOpen }) {
                 {copy.hero.eyebrow}
               </p>
 
-              <h1
-                className={`text-[#171717] break-words ${
-                  isMl
-                    ? 'text-[clamp(1.38rem,6.2vw,2.6rem)]'
-                    : 'laws-latin-serif text-[2.6rem] sm:text-5xl md:text-[3.6rem] leading-[1.04] font-normal'
-                }`}
-              >
-                {copy.hero.h1}
+              <h1 className="text-[#171717] break-words space-y-2">
+                <span
+                  className={`block ${
+                    isMl
+                      ? 'text-[clamp(1.48rem,6.4vw,2.55rem)] font-semibold leading-[1.38]'
+                      : 'laws-latin-serif text-[2.5rem] sm:text-5xl md:text-[3.5rem] leading-[1.06] font-normal'
+                  }`}
+                >
+                  {copy.hero.h1}
+                </span>
+                <span
+                  className={`block text-[#E45C32] ${
+                    isMl
+                      ? 'text-[1.12rem] sm:text-[1.35rem] font-medium leading-[1.45]'
+                      : 'text-lg sm:text-xl font-medium tracking-tight'
+                  }`}
+                >
+                  {copy.hero.h1Sub}
+                </span>
               </h1>
 
-              <p className="text-[16px] sm:text-[17px] text-[#171717] font-semibold leading-snug">
-                {copy.hero.hookLine1}{' '}
-                <span className="font-normal text-[#5c5c5c]">{copy.hero.hookLine2}</span>
-              </p>
-
-              <p className="text-[15.5px] sm:text-[16.5px] text-[#5c5c5c]">
-                {copy.hero.description}
-              </p>
+              <div className="space-y-3 pt-1">
+                {copy.hero.descriptionParts.map((part, i) => (
+                  <p
+                    key={i}
+                    className={`text-[17px] md:text-[18px] leading-[1.82] ${
+                      i === 0 ? 'text-[#171717]' : 'text-[#5c5c5c]'
+                    }`}
+                  >
+                    {part}
+                  </p>
+                ))}
+              </div>
 
               {/* Stacked full-width thumb-friendly buttons on narrow mobile; row on sm+ */}
               <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
@@ -575,21 +578,106 @@ export default function LawsPage({ lang = 'ml', setRoute, setIsModalOpen }) {
           </ol>
         </section>
 
-        {/* ── 3. THE 11 LAWS (OPEN SWISS EDITORIAL — ZERO NESTED BOXES) ─── */}
+        {/* ── 3. THE 11 LAWS (VARIED EDITORIAL MAGAZINE SPREADS) ────────── */}
         <div className="divide-y divide-[rgba(23,23,23,0.13)]">
           {copy.laws.map((law, idx) => {
             const nextLaw = copy.laws[idx + 1];
             const isCopied = copiedSlug === law.slug;
             const isDone = checked[idx];
 
+            // Varied editorial rhythm: wide feature spreads on pivot laws (04, 07, 10),
+            // alternating diagram-right / diagram-left everywhere else.
+            const isFeature = law.slug === 'friction' || law.slug === 'contrast' || law.slug === 'value';
+            const flipDesktop = !isFeature && (law.slug === 'relevance' || law.slug === 'identity' || law.slug === 'repetition');
+
+            const breakdownBlock = (
+              <dl className="pt-2 divide-y divide-[rgba(23,23,23,0.11)] border-t border-[rgba(23,23,23,0.11)]">
+                <div className="py-4 grid grid-cols-1 sm:grid-cols-[7.75rem_1fr] gap-1.5 sm:gap-4">
+                  <dt className={isMl ? 'text-[12px] font-medium text-[#5c5c5c] pt-1' : 'laws-latin-mono text-[10.5px] font-semibold uppercase text-[#5c5c5c] pt-1'}>
+                    {copy.labels.example}
+                  </dt>
+                  <dd className="text-[17px] md:text-[18px] text-[#171717]/90 leading-[1.82]">
+                    {law.example}
+                  </dd>
+                </div>
+
+                <div className="py-4 grid grid-cols-1 sm:grid-cols-[7.75rem_1fr] gap-1.5 sm:gap-4">
+                  <dt className={isMl ? 'text-[12px] font-medium text-[#5c5c5c] pt-1' : 'laws-latin-mono text-[10.5px] font-semibold uppercase text-[#5c5c5c] pt-1'}>
+                    {copy.labels.mistake}
+                  </dt>
+                  <dd className="text-[16.5px] md:text-[17.5px] text-[#5c5c5c] leading-[1.82]">
+                    {law.mistake}
+                  </dd>
+                </div>
+
+                <div className="py-4 grid grid-cols-1 sm:grid-cols-[7.75rem_1fr] gap-1.5 sm:gap-4">
+                  <dt className={isMl ? 'text-[12.5px] font-semibold text-[#E45C32] pt-1' : 'laws-latin-mono text-[10.5px] font-bold uppercase text-[#E45C32] pt-1'}>
+                    {copy.labels.action}
+                  </dt>
+                  <dd className="text-[17px] md:text-[18px] font-medium text-[#171717] leading-[1.82]">
+                    {law.action}
+                  </dd>
+                </div>
+              </dl>
+            );
+
+            const footerRow = (
+              <div className="pt-4 flex items-center justify-between gap-4 border-t border-[rgba(23,23,23,0.11)]">
+                <button
+                  type="button"
+                  onClick={() => handleToggleItem(idx)}
+                  className={`inline-flex items-center gap-2 text-xs font-medium px-3.5 h-9 rounded-full border transition-colors ${
+                    isDone
+                      ? 'bg-[#DCE8CF] border-[#171717]/20 text-[#171717]'
+                      : 'bg-white border-[rgba(23,23,23,0.18)] text-[#171717] hover:border-[#171717]'
+                  }`}
+                >
+                  <Check className={`w-3.5 h-3.5 ${isDone ? 'text-[#171717]' : 'text-[#5c5c5c]/50'}`} />
+                  <span>
+                    {isDone
+                      ? isMl
+                        ? 'ചെയ്തു കഴിഞ്ഞു'
+                        : 'Checked'
+                      : isMl
+                        ? 'ചെക്ക്‌ലിസ്റ്റിൽ ചേർക്കൂ'
+                        : 'Mark applied'}
+                  </span>
+                </button>
+
+                {nextLaw ? (
+                  <button
+                    type="button"
+                    onClick={() => jumpTo(`law-${nextLaw.slug}`, nextLaw.slug)}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#171717] hover:text-[#E45C32] transition-colors py-2"
+                  >
+                    <span>
+                      {nextLaw.num}. {nextLaw.term}
+                    </span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => jumpTo('checklist')}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E45C32] py-2"
+                  >
+                    <span>{copy.hero.secondaryCta}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            );
+
             return (
               <section
                 key={law.slug}
                 id={`law-${law.slug}`}
-                className="laws-law-section laws-scroll-anchor py-12 sm:py-16 md:py-20"
+                className={`laws-law-section laws-scroll-anchor py-14 sm:py-18 md:py-22 ${
+                  isFeature ? 'bg-white/75 -mx-5 sm:-mx-6 md:-mx-10 px-5 sm:px-6 md:px-10 rounded-none' : ''
+                }`}
               >
                 {/* Chapter Eyebrow Line */}
-                <div className="flex items-center justify-between gap-4 mb-4">
+                <div className="flex items-center justify-between gap-4 mb-5">
                   <div className="flex items-baseline gap-3">
                     <span className="laws-latin-serif text-4xl sm:text-5xl leading-none text-[#E45C32]">
                       {law.num}
@@ -608,132 +696,95 @@ export default function LawsPage({ lang = 'ml', setRoute, setIsModalOpen }) {
                     {isCopied ? (
                       <>
                         <Check className="w-3.5 h-3.5 text-[#E45C32]" />
-                        <span>{isMl ? 'COPIED' : 'COPIED'}</span>
+                        <span>COPIED</span>
                       </>
                     ) : (
                       <>
                         <Link2 className="w-3.5 h-3.5" />
-                        <span className="hidden sm:inline">{isMl ? 'LINK' : 'LINK'}</span>
+                        <span className="hidden sm:inline">LINK</span>
                       </>
                     )}
                   </button>
                 </div>
 
-                {/* Desktop 2-column magazine spread; Mobile puts Diagram right under Headline! */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
-                  {/* Heading + Explanation */}
-                  <div className="lg:col-span-6 space-y-4">
-                    <h2
-                      className={`text-[#171717] ${
-                        isMl
-                          ? 'text-[1.45rem] sm:text-[1.85rem]'
-                          : 'laws-latin-serif text-3xl sm:text-4xl font-normal leading-tight'
-                      }`}
-                    >
-                      {law.headline}
-                    </h2>
-
-                    <p className="text-[16.5px] sm:text-[17.5px] text-[#171717]/88 max-w-xl">
-                      {law.explanation}
-                    </p>
-
-                    {/* Mobile diagram appears HERE — before the breakdown so readers grasp it instantly */}
-                    <figure className="lg:hidden space-y-2 pt-1">
-                      <LawDiagram slug={law.slug} alt={law.alt} />
-                      <figcaption className="text-xs text-[#5c5c5c]">{law.caption}</figcaption>
-                    </figure>
-
-                    {/* Interactive micro-demos on Law 04 & Law 10 */}
-                    {law.slug === 'friction' && <FrictionToggle isMl={isMl} />}
-                    {law.slug === 'value' && <ValueToggle isMl={isMl} />}
-
-                    {/* Hairline Editorial Breakdown — ZERO stacked rounded boxes */}
-                    <dl className="pt-2 divide-y divide-[rgba(23,23,23,0.11)] border-t border-[rgba(23,23,23,0.11)]">
-                      <div className="py-3.5 grid grid-cols-1 sm:grid-cols-[6.5rem_1fr] gap-1 sm:gap-4">
-                        <dt className="laws-latin-mono text-[10px] font-semibold uppercase text-[#5c5c5c] pt-1">
-                          {copy.labels.example}
-                        </dt>
-                        <dd className="text-[15.5px] text-[#171717]/90 leading-[1.72]">
-                          {law.example}
-                        </dd>
-                      </div>
-
-                      <div className="py-3.5 grid grid-cols-1 sm:grid-cols-[6.5rem_1fr] gap-1 sm:gap-4">
-                        <dt className="laws-latin-mono text-[10px] font-semibold uppercase text-[#5c5c5c] pt-1">
-                          {copy.labels.mistake}
-                        </dt>
-                        <dd className="text-[15px] text-[#5c5c5c] leading-[1.72]">
-                          {law.mistake}
-                        </dd>
-                      </div>
-
-                      <div className="py-3.5 grid grid-cols-1 sm:grid-cols-[6.5rem_1fr] gap-1 sm:gap-4">
-                        <dt className="laws-latin-mono text-[10px] font-bold uppercase text-[#E45C32] pt-1">
-                          {copy.labels.action}
-                        </dt>
-                        <dd className="text-[15.5px] font-semibold text-[#171717] leading-[1.72]">
-                          {law.action}
-                        </dd>
-                      </div>
-                    </dl>
-
-                    {/* Compact bottom action row */}
-                    <div className="pt-3 flex items-center justify-between gap-4 border-t border-[rgba(23,23,23,0.11)]">
-                      <button
-                        type="button"
-                        onClick={() => handleToggleItem(idx)}
-                        className={`inline-flex items-center gap-2 text-xs font-semibold px-3.5 h-9 rounded-full border transition-colors ${
-                          isDone
-                            ? 'bg-[#DCE8CF] border-[#171717]/20 text-[#171717]'
-                            : 'bg-white border-[rgba(23,23,23,0.18)] text-[#171717] hover:border-[#171717]'
+                {isFeature ? (
+                  /* ── WIDE FEATURE SPREAD (Laws 04, 07, 10) ── */
+                  <div className="space-y-8">
+                    <div className="max-w-3xl space-y-4">
+                      <h2
+                        className={`text-[#171717] ${
+                          isMl
+                            ? 'text-[1.5rem] sm:text-[2rem] md:text-[2.2rem]'
+                            : 'laws-latin-serif text-3xl sm:text-4xl md:text-5xl font-normal leading-tight'
                         }`}
                       >
-                        <Check className={`w-3.5 h-3.5 ${isDone ? 'text-[#171717]' : 'text-[#5c5c5c]/50'}`} />
-                        <span>
-                          {isDone
-                            ? isMl
-                              ? 'ടിക്ക് ചെയ്തു'
-                              : 'Checked'
-                            : isMl
-                              ? 'ചെക്ക്‌ലിസ്റ്റിൽ ചേർക്കൂ'
-                              : 'Mark applied'}
-                        </span>
-                      </button>
+                        {law.headline}
+                      </h2>
+                      <p className="text-[17px] md:text-[18.5px] text-[#E45C32] font-medium border-l-2 border-[#E45C32] pl-4">
+                        {law.situation}
+                      </p>
+                      <p className="text-[17px] md:text-[18.5px] text-[#171717]/90 leading-[1.82]">
+                        {law.explanation}
+                      </p>
+                    </div>
 
-                      {nextLaw ? (
-                        <button
-                          type="button"
-                          onClick={() => jumpTo(`law-${nextLaw.slug}`, nextLaw.slug)}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#171717] hover:text-[#E45C32] transition-colors py-2"
-                        >
-                          <span>
-                            {nextLaw.num}. {nextLaw.term}
-                          </span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => jumpTo('checklist')}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E45C32] py-2"
-                        >
-                          <span>{copy.hero.secondaryCta}</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </button>
-                      )}
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+                      <figure className="lg:col-span-6 space-y-2.5">
+                        <LawDiagram slug={law.slug} alt={law.alt} />
+                        <figcaption className="text-[13px] text-[#5c5c5c] leading-relaxed">
+                          {law.caption}
+                        </figcaption>
+                        {law.slug === 'friction' && <FrictionToggle isMl={isMl} />}
+                        {law.slug === 'value' && <ValueToggle isMl={isMl} />}
+                      </figure>
+                      <div className="lg:col-span-6 space-y-5">
+                        {breakdownBlock}
+                        {footerRow}
+                      </div>
                     </div>
                   </div>
+                ) : (
+                  /* ── 2-COLUMN ALTERNATING SPREAD (Laws 01–03, 05–06, 08–09, 11) ── */
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
+                    <div className={`lg:col-span-6 space-y-4 ${flipDesktop ? 'lg:order-2' : ''}`}>
+                      <h2
+                        className={`text-[#171717] ${
+                          isMl
+                            ? 'text-[1.45rem] sm:text-[1.9rem]'
+                            : 'laws-latin-serif text-3xl sm:text-4xl font-normal leading-tight'
+                        }`}
+                      >
+                        {law.headline}
+                      </h2>
 
-                  {/* Desktop sticky diagram */}
-                  <div className="hidden lg:block lg:col-span-6 lg:sticky lg:top-28">
-                    <figure className="space-y-2.5">
-                      <LawDiagram slug={law.slug} alt={law.alt} />
-                      <figcaption className="text-[12.5px] text-[#5c5c5c] leading-relaxed">
-                        {law.caption}
-                      </figcaption>
-                    </figure>
+                      <p className="text-[17px] md:text-[18px] text-[#171717] border-l-2 border-[#E45C32] pl-4">
+                        {law.situation}
+                      </p>
+
+                      <p className="text-[17px] md:text-[18.5px] text-[#171717]/88 max-w-xl leading-[1.82]">
+                        {law.explanation}
+                      </p>
+
+                      {/* Mobile diagram appears before breakdown for scanability */}
+                      <figure className="lg:hidden space-y-2 pt-2">
+                        <LawDiagram slug={law.slug} alt={law.alt} />
+                        <figcaption className="text-[12.5px] text-[#5c5c5c]">{law.caption}</figcaption>
+                      </figure>
+
+                      {breakdownBlock}
+                      {footerRow}
+                    </div>
+
+                    <div className={`hidden lg:block lg:col-span-6 lg:sticky lg:top-28 ${flipDesktop ? 'lg:order-1' : ''}`}>
+                      <figure className="space-y-2.5">
+                        <LawDiagram slug={law.slug} alt={law.alt} />
+                        <figcaption className="text-[13px] text-[#5c5c5c] leading-relaxed">
+                          {law.caption}
+                        </figcaption>
+                      </figure>
+                    </div>
                   </div>
-                </div>
+                )}
               </section>
             );
           })}

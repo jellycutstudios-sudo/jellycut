@@ -19,16 +19,16 @@ const LAWS_SEO = {
     'Contrast', 'Repetition', 'Association', 'Value', 'Loss Aversion',
   ],
   ml: {
-    seoTitle: '11 മാർക്കറ്റിങ് നിയമങ്ങൾ | Marketing Guide | Jellycut',
+    seoTitle: '11 Marketing Laws — നല്ല ഓഫറുണ്ടായിട്ടും സെയിൽസ് ഇല്ലേ? | Jellycut Studios',
     seoDescription:
-      'നല്ല പ്രോഡക്റ്റ് ഉണ്ടായിട്ടും വിൽപ്പന കുറയുന്നുണ്ടോ? ലളിതമായ ഉദാഹരണങ്ങളും സൗജന്യ ചെക്ക്‌ലിസ്റ്റുമായി 11 പ്രായോഗിക മാർക്കറ്റിങ് നിയമങ്ങൾ മലയാളത്തിൽ.',
+      'നല്ല പ്രോഡക്റ്റും ഓഫറും ഉണ്ടായിട്ടും സെയിൽസ് കുറയുന്നോ? ചായ കുടിച്ച് സംസാരിക്കുന്ന പോലെ ലളിതമായ മലയാളത്തിൽ 11 Marketing Laws, ഉദാഹരണങ്ങൾ, ചെക്ക്‌ലിസ്റ്റ്.',
     canonical: 'https://www.jellycutstudio.com/laws',
     ogImage: '/og-laws-ml.jpg',
     ogLocale: 'ml_IN',
     htmlLang: 'ml',
     breadcrumbHome: 'ഹോം',
-    breadcrumbCurrent: '11 മാർക്കറ്റിങ് നിയമങ്ങൾ',
-    headline: 'നിങ്ങൾ അറിഞ്ഞിരിക്കേണ്ട 11 മാർക്കറ്റിങ് നിയമങ്ങൾ',
+    breadcrumbCurrent: '11 Marketing Laws',
+    headline: 'നല്ല ഓഫറുണ്ട്. എന്നിട്ടും സെയിൽസ് ഇല്ലേ? നിങ്ങൾ അറിഞ്ഞിരിക്കേണ്ട 11 Marketing Laws.',
   },
   en: {
     seoTitle: '11 Laws of Marketing: A Practical Guide | Jellycut Studios',
@@ -40,7 +40,7 @@ const LAWS_SEO = {
     htmlLang: 'en',
     breadcrumbHome: 'Home',
     breadcrumbCurrent: '11 Laws of Marketing',
-    headline: '11 Laws of Marketing You Should Know',
+    headline: 'Good offer. Still not selling? 11 Laws of Marketing You Should Know.',
   },
 };
 
