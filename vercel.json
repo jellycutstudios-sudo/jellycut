@@ -1,7 +1,23 @@
 {
   "rewrites": [
     {
-      "source": "/((?!assets/|fonts/|fav\\.png|logo\\.svg|og-image\\.jpg|hero_poster\\.webp|robots\\.txt|sitemap\\.xml|llms\\.txt|.*\\..*$).*)",
+      "source": "/laws",
+      "destination": "/laws/index.html"
+    },
+    {
+      "source": "/laws/",
+      "destination": "/laws/index.html"
+    },
+    {
+      "source": "/en/laws",
+      "destination": "/en/laws/index.html"
+    },
+    {
+      "source": "/en/laws/",
+      "destination": "/en/laws/index.html"
+    },
+    {
+      "source": "/((?!assets/|fonts/|laws/?$|en/laws/?$|fav\\.png|logo\\.svg|og-image\\.jpg|og-laws-ml\\.jpg|og-laws-en\\.jpg|hero_poster\\.webp|robots\\.txt|sitemap\\.xml|llms\\.txt|.*\\..*$).*)",
       "destination": "/index.html"
     }
   ],

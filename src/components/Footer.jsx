@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 const footerLinks = [
   { label: 'Works', href: '/works' },
   { label: 'For Agencies', href: '/agencies' },
+  { label: '11 Laws Guide', href: '/laws' },
   { label: 'About', href: '/about' },
   { label: 'Blog', href: '/blog' },
   { label: 'Editor', href: '/editor' },

@@ -81,9 +81,9 @@ html, body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Hide native cursor on desktop when custom cursor is active */
+/* Hide native cursor on desktop only when CustomCursor is mounted */
 @media (pointer: fine) {
-  * { cursor: none !important; }
+  .has-custom-cursor * { cursor: none !important; }
 }
 
 /* Restore native cursor on touch/mobile devices */

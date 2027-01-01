@@ -18,6 +18,7 @@ const BlogPostDetail = lazy(() => import('./pages/BlogPostDetail'));
 const Editor = lazy(() => import('./pages/Editor'));
 const Plan = lazy(() => import('./pages/Plan'));
 const Unsubscribe = lazy(() => import('./pages/Unsubscribe'));
+const LawsPage = lazy(() => import('./pages/LawsPage'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 import { projects } from './data/projects';
 import { posts } from './data/posts';
@@ -73,9 +74,15 @@ function App() {
 
 
 
+  const mainRoute = route.split('?')[0].replace(/\/+$/, '') || '/';
+  const isLawsRoute = mainRoute === '/laws' || mainRoute === '/en/laws';
+
   const renderActivePage = () => {
-    const mainRoute = route.split('?')[0];
-    if (mainRoute === '/works') {
+    if (mainRoute === '/laws') {
+      return <LawsPage lang="ml" setRoute={handleNavigate} setIsModalOpen={setIsModalOpen} />;
+    } else if (mainRoute === '/en/laws') {
+      return <LawsPage lang="en" setRoute={handleNavigate} setIsModalOpen={setIsModalOpen} />;
+    } else if (mainRoute === '/works') {
       return <Works setIsModalOpen={setIsModalOpen} currentRoute={route} setRoute={handleNavigate} />;
     } else if (mainRoute.startsWith('/works/') || mainRoute.startsWith('/project/')) {
       const slug = mainRoute.startsWith('/works/') ? mainRoute.substring(7) : mainRoute.substring(9);
@@ -130,35 +137,38 @@ function App() {
   };
 
   return (
-    <div className={`relative min-h-screen bg-paper text-ink overflow-x-hidden font-sans selection:bg-jelly/20 selection:text-ink ${isModalOpen ? 'overflow-hidden' : ''}`}>
+    <div className={`relative min-h-screen ${isLawsRoute ? 'bg-[#F7F5EE] text-[#171717]' : 'bg-paper text-ink has-custom-cursor'} overflow-x-clip font-sans selection:bg-jelly/20 selection:text-ink ${isModalOpen ? 'overflow-hidden' : ''}`}>
       
-      <CustomCursor />
+      {!isLawsRoute && <CustomCursor />}
 
-      {/* Dynamic Navigation Header */}
-      <Header 
-        currentRoute={route.split('?')[0]} 
-        setRoute={handleNavigate} 
-        setIsModalOpen={setIsModalOpen} 
-      />
+      {/* Dynamic Navigation Header (hidden on /laws playbook which has its own minimal bar) */}
+      {!isLawsRoute && (
+        <Header 
+          currentRoute={mainRoute} 
+          setRoute={handleNavigate} 
+          setIsModalOpen={setIsModalOpen} 
+        />
+      )}
 
       {/* Page Content Switcher with Cross-Fade Transitions */}
       <main
         className="w-full relative"
         aria-label={(() => {
-          const r = route.split('?')[0];
-          if (r === '/works') return 'Portfolio and case studies';
-          if (r === '/about') return 'About Jellycut Studios';
-          if (r === '/contact') return 'Start a project with Jellycut Studios';
+          if (mainRoute === '/laws') return '11 Laws of Marketing — Malayalam Guide';
+          if (mainRoute === '/en/laws') return '11 Laws of Marketing — English Guide';
+          if (mainRoute === '/works') return 'Portfolio and case studies';
+          if (mainRoute === '/about') return 'About Jellycut Studios';
+          if (mainRoute === '/contact') return 'Start a project with Jellycut Studios';
           return 'Jellycut Studios home';
         })()}
       >
         <AnimatePresence mode="wait">
           <motion.div
-            key={route}
-            initial={{ opacity: 0, y: 10 }}
+            key={mainRoute}
+            initial={{ opacity: 0, y: isLawsRoute ? 0 : 10 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.35, ease }}
+            exit={{ opacity: 0, y: isLawsRoute ? 0 : -10 }}
+            transition={{ duration: isLawsRoute ? 0.2 : 0.35, ease }}
             className="w-full"
           >
             <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center"><div className="w-6 h-6 border-2 border-jelly border-t-transparent rounded-full animate-spin" /></div>}>
@@ -168,9 +178,10 @@ function App() {
         </AnimatePresence>
       </main>
 
-      {/* Global Footer */}
+      {/* Global Footer (simplified without double CTA on /laws playbook) */}
       <Footer 
-        setIsModalOpen={setIsModalOpen} 
+        setIsModalOpen={setIsModalOpen}
+        hideCTA={isLawsRoute}
       />
 
 
@@ -182,9 +193,11 @@ function App() {
         isMobile={isMobile}
       />
 
-      <Suspense fallback={null}>
-        <AIChatWidget />
-      </Suspense>
+      {!isLawsRoute && (
+        <Suspense fallback={null}>
+          <AIChatWidget />
+        </Suspense>
+      )}
     </div>
   );
 }

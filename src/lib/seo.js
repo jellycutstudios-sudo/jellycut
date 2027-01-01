@@ -8,6 +8,42 @@
 
 import { studio } from '../data/studio';
 
+// Lightweight metadata mirror kept out of the main bundle (avoids importing full lawsData.js copy on /)
+const LAWS_SEO = {
+  publishedDate: '2027-01-01',
+  modifiedDate: '2027-01-01',
+  canonicalMl: 'https://www.jellycutstudio.com/laws',
+  canonicalEn: 'https://www.jellycutstudio.com/en/laws',
+  about: [
+    'Attention', 'Relevance', 'Emotion', 'Friction', 'Urgency', 'Identity',
+    'Contrast', 'Repetition', 'Association', 'Value', 'Loss Aversion',
+  ],
+  ml: {
+    seoTitle: '11 മാർക്കറ്റിങ് നിയമങ്ങൾ | Marketing Guide | Jellycut',
+    seoDescription:
+      'നല്ല പ്രോഡക്റ്റ് ഉണ്ടായിട്ടും വിൽപ്പന കുറയുന്നുണ്ടോ? ലളിതമായ ഉദാഹരണങ്ങളും സൗജന്യ ചെക്ക്‌ലിസ്റ്റുമായി 11 പ്രായോഗിക മാർക്കറ്റിങ് നിയമങ്ങൾ മലയാളത്തിൽ.',
+    canonical: 'https://www.jellycutstudio.com/laws',
+    ogImage: '/og-laws-ml.jpg',
+    ogLocale: 'ml_IN',
+    htmlLang: 'ml',
+    breadcrumbHome: 'ഹോം',
+    breadcrumbCurrent: '11 മാർക്കറ്റിങ് നിയമങ്ങൾ',
+    headline: 'നിങ്ങൾ അറിഞ്ഞിരിക്കേണ്ട 11 മാർക്കറ്റിങ് നിയമങ്ങൾ',
+  },
+  en: {
+    seoTitle: '11 Laws of Marketing: A Practical Guide | Jellycut Studios',
+    seoDescription:
+      'Learn 11 practical marketing principles with relatable examples and a free interactive checklist for business owners, founders and creators.',
+    canonical: 'https://www.jellycutstudio.com/en/laws',
+    ogImage: '/og-laws-en.jpg',
+    ogLocale: 'en_US',
+    htmlLang: 'en',
+    breadcrumbHome: 'Home',
+    breadcrumbCurrent: '11 Laws of Marketing',
+    headline: '11 Laws of Marketing You Should Know',
+  },
+};
+
 const SITE_URL = studio.siteUrl;
 
 const PROJECT_SLUG_ALIASES = {
@@ -43,6 +79,26 @@ function routeMeta(route, projects, posts) {
     type: 'website',
     noindex: false,
   };
+
+  if (route === '/laws' || route === '/laws/' || route === '/en/laws' || route === '/en/laws/') {
+    const lang = route.startsWith('/en/laws') ? 'en' : 'ml';
+    const copy = LAWS_SEO[lang];
+    return {
+      ...base,
+      title: copy.seoTitle,
+      description: copy.seoDescription,
+      path: lang === 'en' ? '/en/laws' : '/laws',
+      image: copy.ogImage,
+      type: 'article',
+      ogLocale: copy.ogLocale,
+      lawsCopy: copy,
+      alternates: [
+        { hreflang: 'ml', href: LAWS_SEO.canonicalMl },
+        { hreflang: 'en', href: LAWS_SEO.canonicalEn },
+        { hreflang: 'x-default', href: LAWS_SEO.canonicalMl },
+      ],
+    };
+  }
 
   if (route === '/works') {
     return {
@@ -193,7 +249,20 @@ export function applySeoForRoute(route, projects, posts) {
   setProperty('og:description', meta.description);
   setProperty('og:image', image);
   setProperty('og:site_name', 'Jellycut Studios');
-  setProperty('og:locale', 'en_US');
+  setProperty('og:locale', meta.ogLocale || 'en_US');
+
+  // Manage reciprocal hreflang alternates for localized routes (/laws <-> /en/laws)
+  document.head.querySelectorAll('link[data-jc-hreflang]').forEach((el) => el.remove());
+  if (meta.alternates) {
+    meta.alternates.forEach(({ hreflang, href }) => {
+      const link = document.createElement('link');
+      link.rel = 'alternate';
+      link.setAttribute('hreflang', hreflang);
+      link.setAttribute('href', href);
+      link.setAttribute('data-jc-hreflang', 'true');
+      document.head.appendChild(link);
+    });
+  }
 
   setMeta('name', 'twitter:card', 'summary_large_image');
   setMeta('name', 'twitter:title', meta.title);
@@ -202,10 +271,55 @@ export function applySeoForRoute(route, projects, posts) {
 
   setMeta('name', 'robots', meta.noindex ? 'noindex,nofollow' : 'index, follow');
 
-  // Dynamic CreativeWork JSON-LD for case study SEO & AEO
+  // Dynamic JSON-LD for case studies & playbook SEO/AEO
   const schemaId = 'jc-route-jsonld';
   const existing = document.getElementById(schemaId);
-  if (meta.project) {
+  if (meta.lawsCopy) {
+    const copy = meta.lawsCopy;
+    const schema = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'Organization',
+          '@id': `${SITE_URL}/#organization`,
+          name: 'Jellycut Studios',
+          url: `${SITE_URL}/`,
+          logo: `${SITE_URL}/fav.png`,
+          email: 'team@jellycutstudio.com',
+          foundingLocation: {
+            '@type': 'Place',
+            name: 'Kooriyad, Kerala, India',
+          },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: copy.breadcrumbHome, item: `${SITE_URL}/` },
+            { '@type': 'ListItem', position: 2, name: copy.breadcrumbCurrent, item: copy.canonical },
+          ],
+        },
+        {
+          '@type': 'Article',
+          headline: copy.headline,
+          description: copy.seoDescription,
+          inLanguage: copy.htmlLang,
+          datePublished: LAWS_SEO.publishedDate,
+          dateModified: LAWS_SEO.modifiedDate,
+          mainEntityOfPage: copy.canonical,
+          image,
+          author: { '@id': `${SITE_URL}/#organization` },
+          publisher: { '@id': `${SITE_URL}/#organization` },
+          isAccessibleForFree: true,
+          about: LAWS_SEO.about,
+        },
+      ],
+    };
+    const script = existing || document.createElement('script');
+    script.id = schemaId;
+    script.type = 'application/ld+json';
+    script.textContent = JSON.stringify(schema);
+    if (!existing) document.head.appendChild(script);
+  } else if (meta.project) {
     const p = meta.project;
     const schema = {
       '@context': 'https://schema.org',

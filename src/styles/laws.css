@@ -1,0 +1,155 @@
+/* ─── Jellycut Playbook: The 11 Laws of Marketing ─────────────────────────── */
+/* Scoped strictly to .laws-edition so the main site's green palette is untouched */
+
+.laws-edition {
+  --l-ivory: #f7f5ee;
+  --l-paper: #ffffff;
+  --l-ink: #171717;
+  --l-muted: #5c5c5c;
+  --l-vermilion: #e45c32;
+  --l-sage: #dce8cf;
+  --l-rule: rgba(23, 23, 23, 0.13);
+
+  background-color: var(--l-ivory);
+  color: var(--l-ink);
+  font-family: 'Inter Tight', system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+}
+
+/* Malayalam typography: zero letter-spacing so conjuncts shape cleanly */
+.laws-edition[data-lang='ml'],
+.laws-edition [lang='ml'] {
+  font-family: 'Noto Sans Malayalam', 'Manjari', 'Kohinoor Malayalam', 'Inter Tight', system-ui, sans-serif;
+  letter-spacing: 0 !important;
+}
+
+.laws-edition[data-lang='ml'] h1,
+.laws-edition[data-lang='ml'] h2,
+.laws-edition[data-lang='ml'] h3,
+.laws-edition[data-lang='ml'] h4,
+.laws-edition[data-lang='ml'] p,
+.laws-edition[data-lang='ml'] li,
+.laws-edition[data-lang='ml'] button,
+.laws-edition[data-lang='ml'] a,
+.laws-edition[data-lang='ml'] summary,
+.laws-edition[data-lang='ml'] label {
+  letter-spacing: 0 !important;
+}
+
+.laws-edition[data-lang='ml'] h1 {
+  line-height: 1.28;
+  font-weight: 700;
+}
+
+.laws-edition[data-lang='ml'] h2 {
+  line-height: 1.38;
+  font-weight: 700;
+}
+
+.laws-edition[data-lang='ml'] h3 {
+  line-height: 1.44;
+  font-weight: 600;
+}
+
+.laws-edition[data-lang='ml'] p,
+.laws-edition[data-lang='ml'] li {
+  line-height: 1.78;
+}
+
+.laws-edition .laws-latin-serif {
+  font-family: 'Instrument Serif', Georgia, serif;
+  letter-spacing: -0.02em;
+}
+
+.laws-edition .laws-latin-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  letter-spacing: 0.08em;
+}
+
+/* Clean warm editorial background (no noisy dots behind text) */
+.laws-paper-surface {
+  background-color: var(--l-ivory);
+}
+
+/* Scrollable chapter strip — clean mobile thumb navigation */
+.laws-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.laws-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Accessible focus ring */
+.laws-edition a:focus-visible,
+.laws-edition button:focus-visible,
+.laws-edition summary:focus-visible,
+.laws-edition input:focus-visible {
+  outline: 2px solid var(--l-vermilion) !important;
+  outline-offset: 2px;
+}
+
+/* Native details/summary FAQ toggle without JS */
+.laws-faq summary {
+  list-style: none;
+}
+.laws-faq summary::-webkit-details-marker {
+  display: none;
+}
+.laws-faq[open] .laws-faq-chevron {
+  transform: rotate(180deg);
+  color: var(--l-vermilion);
+}
+
+/* Safe anchor scroll clearance under sticky bar + chapter strip */
+.laws-scroll-anchor {
+  scroll-margin-top: 108px;
+}
+
+/* Clean subtle motion honoring reduced-motion */
+@media (prefers-reduced-motion: no-preference) {
+  .laws-law-section:hover .law-anim-pop {
+    transform: translateY(-3px);
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .law-anim-pop {
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+/* Custom accessible checkbox */
+.laws-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  border: 1.5px solid rgba(23, 23, 23, 0.3);
+  background: #ffffff;
+  flex-shrink: 0;
+  position: relative;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+
+.laws-checkbox:active {
+  transform: scale(0.92);
+}
+
+.laws-checkbox:checked {
+  background-color: var(--l-vermilion);
+  border-color: var(--l-vermilion);
+}
+
+.laws-checkbox:checked::after {
+  content: '';
+  position: absolute;
+  left: 7.5px;
+  top: 3px;
+  width: 6.5px;
+  height: 12px;
+  border: solid #ffffff;
+  border-width: 0 2.3px 2.3px 0;
+  transform: rotate(45deg);
+}
+
+/* Native cursor is restored globally when .has-custom-cursor is absent */
